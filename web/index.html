@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>hugohdev — os</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css"
+    />
+  </head>
+  <body>
+    <div id="os">
+      <section class="screen" id="bootloader">
+        <div class="bl-title">hugohdev bootloader</div>
+        <div class="bl-hint-l">
+          <span class="k">ARROWS</span> Select&nbsp;&nbsp;&nbsp;<span class="k"
+            >ENTER</span
+          >
+          Boot
+        </div>
+        <div class="bl-hint-r">
+          <span class="k">S</span> Firmware Setup&nbsp;&nbsp;&nbsp;<span
+            class="k"
+            >B</span
+          >
+          Blank Entry
+        </div>
+        <div class="bl-center">
+          <div class="bl-tree" id="bl-tree">
+            <div class="bl-ln">[-] hugohdev</div>
+            <div class="bl-ln bl-boot" data-mode="ez" data-branch="tee">
+              <span class="bl-gut"></span><span class="bl-hl">hugohdev-ez</span>
+            </div>
+            <div class="bl-ln bl-boot" data-mode="dif" data-branch="ell">
+              <span class="bl-gut"></span
+              ><span class="bl-hl">hugohdev-dif</span>
+            </div>
+            <div class="bl-ln">[-] other</div>
+            <div class="bl-ln bl-boot" data-mode="win" data-branch="ell">
+              <span class="bl-gut"></span><span class="bl-hl">windows</span>
+            </div>
+          </div>
+          <div class="bl-desc" id="bl-desc">&nbsp;</div>
+          <div class="bl-cd">auto-boot in <span id="bl-sec">3</span>s</div>
+        </div>
+        <div class="bl-ver">v1.0</div>
+      </section>
+
+      <section class="screen" id="boot">
+        <div class="logo-boot">
+          <span class="base">HUGOHDEV</span
+          ><span class="fill" id="logo-fill">HUGOHDEV</span>
+        </div>
+        <div class="bootlog" id="bootlog"></div>
+        <div class="corner">hugohdev 1.0 &middot; tty1</div>
+      </section>
+
+      <section class="screen" id="desktop">
+        <div class="wallpaper"></div>
+        <div class="topbar">
+          <div class="bar-group left">
+            <span class="brand">hugohdev</span>
+            <span class="ws"><b>1</b> 2 3 4</span>
+          </div>
+          <div class="bar-group center">
+            <span id="date">Wednesday</span>
+
+            <span id="clock">15:34</span>
+          </div>
+          <div class="bar-group right">
+            <i class="bi bi-wifi" id="wifi-icon"></i>
+            <i class="bi bi-volume-up" id="volume-icon"></i>
+            <i class="bi bi-battery-full" id="battery-icon"></i>
+            <i class="bi bi-person-circle" id="account-icon"></i>
+          </div>
+        </div>
+
+        <div class="folders">
+          <div class="folder" data-app="projects">
+            <div class="ic"></div>
+            <span>Projects/</span>
+          </div>
+          <div class="folder" data-app="experience">
+            <div class="ic"></div>
+            <span>Experience/</span>
+          </div>
+          <div class="folder" data-app="contact">
+            <div class="ic"></div>
+            <span>Contact/</span>
+          </div>
+        </div>
+
+        <div id="windows"></div>
+
+        <div class="dock">
+          <div class="app" data-app="projects">Files</div>
+          <div class="app" data-app="terminal">Term</div>
+          <div class="app" data-app="about">Code</div>
+          <div class="app" data-app="projects">Web</div>
+          <div class="app" data-app="contact">Mail</div>
+        </div>
+
+        <div class="toast" id="toast">
+          <div class="tt">welcome</div>
+          <div class="td">
+            press <b>space</b> for the command menu, or click around
+          </div>
+        </div>
+
+        <div class="leader-hint" id="leader-hint"></div>
+      </section>
+
+      <button class="skip" id="skip">skip &rarr;</button>
+    </div>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>
