@@ -1,12 +1,18 @@
 "use strict";
 
+const TOPBAR_HEIGHT = 34;
+const INITIAL_X = 150;
+const INITIAL_Y = 90;
+const CASCADE_OFFSET = 26;
+
 export function createFloatingLayout() {
   return {
     onOpen(win, wm) {
+      wm.addToWorkspace(win.id, win.ws);
       const others = wm.windowList.filter(w => w.id !== win.id);
-      const offset = others.length * 26;
-      win.x = 150 + offset;
-      win.y = 90 + offset;
+      const offset = others.length * CASCADE_OFFSET;
+      win.x = INITIAL_X + offset;
+      win.y = INITIAL_Y + offset;
       win.el.style.transform = `translate(${win.x}px, ${win.y}px)`;
       win.el.style.width = "";
       win.el.style.height = "";
@@ -26,11 +32,10 @@ export function createFloatingLayout() {
       });
       bar.addEventListener("pointermove", (e) => {
         if (!start) return;
-        const TOPBAR = 34;
         const maxX = window.innerWidth - win.el.offsetWidth;
         const maxY = window.innerHeight - win.el.offsetHeight;
         win.x = Math.max(0, Math.min(maxX, start.x + (e.clientX - start.px)));
-        win.y = Math.max(TOPBAR, Math.min(maxY, start.y + (e.clientY - start.py)));
+        win.y = Math.max(TOPBAR_HEIGHT, Math.min(maxY, start.y + (e.clientY - start.py)));
         win.el.style.transform = `translate(${win.x}px, ${win.y}px)`;
       });
       const end = () => {

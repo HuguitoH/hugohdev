@@ -1,21 +1,17 @@
 "use strict";
-import { MODES } from "../core/modes.js";
 
-export function initLeaderKey({ fsm, mode, wm, commands, onMenu, onKeybindings }) {
-  const cfg = MODES[mode];
-  if (!cfg.leaderKey) return () => {};
+const LEADER_KEY = ":";
 
+export function initLeaderKey({ fsm, commands, onMenu, onKeybindings }) {
   const hintEl = document.getElementById("leader-hint");
   hintEl.innerHTML = `<span class="lh-label">:</span>
-     <span><b>+letter</b></span>
-     <span>·</span>
-     <span><b>Tab</b> menu</span>
-     <span>·</span>
-     <span><b>k</b> help</span>
-     <span>·</span>
-     <span><b>Shift+arrows</b> nav</span>
-     <span>·</span>
-     <span>esc</span>`;
+    <span><b>+letter</b></span>
+    <span>·</span>
+    <span><b>Tab</b> menu</span>
+    <span>·</span>
+    <span><b>k</b> help</span>
+    <span>·</span>
+    <span>esc</span>`;
 
   let active = false;
   const handler = (e) => {
@@ -24,30 +20,8 @@ export function initLeaderKey({ fsm, mode, wm, commands, onMenu, onKeybindings }
       document.activeElement &&
       document.activeElement.matches("input, textarea")
     ) {
-      if (e.key === cfg.leaderKey || active) document.activeElement.blur();
+      if (e.key === LEADER_KEY || active) document.activeElement.blur();
       else return;
-    }
-    if (cfg.input === "keyboard" && !active) {
-      const dirs = {
-        ArrowLeft: "left", ArrowRight: "right",
-        ArrowUp: "up", ArrowDown: "down",
-      };
-      const dir = dirs[e.key];
-      if (dir && e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) {
-        e.preventDefault();
-        const focused = wm?.focused;
-        if (focused) {
-          const target = wm.layout.focusAdjacent(focused, dir);
-          if (target) wm.focus(target.id);
-        }
-        return;
-      }
-      if (dir && e.shiftKey && e.ctrlKey && !e.metaKey && !e.altKey) {
-        e.preventDefault();
-        const focused = wm?.focused;
-        if (focused) wm.layout.moveWindow(focused, dir, wm);
-        return;
-      }
     }
 
     if (active) {
@@ -58,15 +32,15 @@ export function initLeaderKey({ fsm, mode, wm, commands, onMenu, onKeybindings }
       if (e.key === "Tab") {
         onMenu?.();
         return;
-      } // :Tab  → sequential menu
+      }
       if (e.key === "k") {
         onKeybindings?.();
         return;
-      } // :k    → keybindings palette
-      commands.run(e.key); // everything else → registry
+      }
+      commands.run(e.key);
       return;
     }
-    if (e.key === cfg.leaderKey) {
+    if (e.key === LEADER_KEY) {
       e.preventDefault();
       active = true;
       hintEl.classList.add("show");

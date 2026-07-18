@@ -9,8 +9,7 @@ export function createCommands({ wm, workspaces, fsm, showKeybindings }) {
     { key: "c",     label: "Contact",       group: "Apps",   action: () => wm.open("contact") },
     { key: "q",     label: "Close window",  group: "System", action: () => wm.closeFocused() },
     { key: "n",     label: "Next window",   group: "System", action: () => wm.focusNext() },
-    { key: null,    label: "Return to boot", group: "System", action: () => fsm.dispatch("bootloader") },
-    { key: null,    label: "About this OS",  group: "System", action: () => wm.open("about") },
+    { key: "b",     label: "Return to boot", group: "System", action: () => fsm.dispatch("bootloader") },
     { key: "k",     label: "Keybindings",   group: "Learn",  action: () => showKeybindings() },
   ];
   for (let i = 1; i <= (workspaces?.count ?? 4); i++) {

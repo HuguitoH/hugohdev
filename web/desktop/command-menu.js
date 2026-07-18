@@ -1,7 +1,7 @@
 "use strict";
 
 export function createCommandMenu({ commands }) {
-  /* ── filterable command palette (show) ── */
+  /* PALETTE */
   const el = document.createElement("div");
   el.id = "command-menu";
   el.innerHTML = `
@@ -26,7 +26,7 @@ export function createCommandMenu({ commands }) {
   let filtered = [];
   let mode = "filter";
 
-  /* ── read-only keybindings overlay (showKeybindings) ── */
+  /* KEYBINDINGS */
   const kb = document.createElement("div");
   kb.id = "keybindings";
   kb.innerHTML = `<div class="kb-inner">
@@ -38,13 +38,13 @@ export function createCommandMenu({ commands }) {
   </div>`;
   document.body.appendChild(kb);
 
-  /* ── hierarchical state ── */
+  /* STATE */
   let seqStack = [];
   let seqItems = [];
 
-  /* ── helpers ── */
+  /* HELPERS */
   const matches = (c, q) =>
-    !q || c.label.toLowerCase().includes(q) || c.key.toLowerCase().includes(q);
+    !q || c.label.toLowerCase().includes(q) || (c.key || "").toLowerCase().includes(q);
 
   function groupMap() {
     const m = new Map();
@@ -55,7 +55,7 @@ export function createCommandMenu({ commands }) {
     return m;
   }
 
-  /* ── filter mode render ── */
+  /* FILTER RENDER */
   function renderFilter() {
     const q = input.value.trim().toLowerCase();
     const groups = new Map();
@@ -73,9 +73,9 @@ export function createCommandMenu({ commands }) {
       html += `<div class="cm-header">${group}</div>`;
       for (const c of items) {
         html += `<div class="cm-item${idx === selectedIdx ? " active" : ""}" data-idx="${idx}">
-                   <span class="cm-key">:${c.key}</span>
-                   <span class="cm-label">${c.label}</span>
-                 </div>`;
+                  <span class="cm-key">:${c.key || ""}</span>
+                  <span class="cm-label">${c.label}</span>
+                </div>`;
         idx++;
       }
     }
@@ -83,7 +83,7 @@ export function createCommandMenu({ commands }) {
     body.querySelector(".active")?.scrollIntoView({ block: "nearest" });
   }
 
-  /* ── sequential (hierarchical) render ── */
+  /* SEQUENTIAL RENDER */
   function renderSequential() {
     const groups = groupMap();
     if (seqStack.length === 0) {
@@ -109,13 +109,13 @@ export function createCommandMenu({ commands }) {
       const active = i === selectedIdx ? " active" : "";
       if (it.type === "group") {
         html += `<div class="cm-group-item${active}" data-idx="${i}">
-                   <span class="cm-group-label">${it.label}</span>
-                   <span class="cm-group-arrow">&rarr;</span>
-                 </div>`;
+                  <span class="cm-group-label">${it.label}</span>
+                  <span class="cm-group-arrow">&rarr;</span>
+                </div>`;
       } else {
         html += `<div class="cm-item${active}" data-idx="${i}">
-                   <span class="cm-label">${it.label}</span>
-                 </div>`;
+                  <span class="cm-label">${it.label}</span>
+                </div>`;
       }
     }
     body.innerHTML = html || `<div class="cm-empty">empty</div>`;
@@ -142,7 +142,7 @@ export function createCommandMenu({ commands }) {
     }
   }
 
-  /* ── open / hide ── */
+  /* VISIBILITY */
   function hide() {
     visible = false;
     el.classList.remove("show");
@@ -190,7 +190,7 @@ export function createCommandMenu({ commands }) {
       for (const c of items) {
         const row = document.createElement("div");
         row.className = "kb-row";
-        row.innerHTML = `<span class="kb-key">:${c.key}</span><span class="kb-desc">${c.label}</span>`;
+        row.innerHTML = `<span class="kb-key">:${c.key || ""}</span><span class="kb-desc">${c.label}</span>`;
         buf.appendChild(row);
       }
     }
@@ -198,14 +198,14 @@ export function createCommandMenu({ commands }) {
     kb.classList.add("show");
   }
 
-  /* ── events ── */
+  /* EVENTS */
   input.addEventListener("input", () => {
     if (mode !== "filter") return;
     selectedIdx = 0;
     renderFilter();
   });
 
-  document.addEventListener("keydown", (e) => {
+  const onKeydown = (e) => {
     if (kb.classList.contains("show")) {
       if (e.key === "Escape") { e.preventDefault(); kb.classList.remove("show"); }
       return;
@@ -254,7 +254,8 @@ export function createCommandMenu({ commands }) {
       e.preventDefault();
       hide();
     }
-  });
+  };
+  document.addEventListener("keydown", onKeydown);
 
   body.addEventListener("click", (e) => {
     const item = e.target.closest("[data-idx]");
@@ -273,6 +274,11 @@ export function createCommandMenu({ commands }) {
     showSequential: openSequential,
     showKeybindings: openKeybindings,
     hide,
+    destroy() {
+      document.removeEventListener("keydown", onKeydown);
+      el.remove();
+      kb.remove();
+    },
     isVisible: () => visible,
   };
 }
