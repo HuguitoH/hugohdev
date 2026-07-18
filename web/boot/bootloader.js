@@ -4,11 +4,13 @@
    context object instead of touching globals: it writes the chosen mode into
    ctx.session and asks the fsm to advance. Returns a teardown that removes its
    listeners and timer. */
-const BRANCH = { tee: "\u251c", ell: "\u2514" }; // ├  └
+const BRANCH = { tee: "\u251c", ell: "\u2514" };
 const DESCRIPTIONS = {
   ez: "guided \u00b7 click-driven",
-  dif: "tiling \u00b7 keyboard-driven",
-  win: "please, don't",
+  s1: "installer config",
+  s2: "kernel panic",
+  s3: "gui installed \u00b7 reboot to desktop",
+  win: "please, don\u2019t",
 };
 
 export function runBootloader(fsm, ctx) {
@@ -20,7 +22,7 @@ export function runBootloader(fsm, ctx) {
     rows.forEach((row, i) => {
       const on = i === idx;
       const branch = BRANCH[row.dataset.branch] || BRANCH.ell;
-      // gutter: " ├─▸ " when selected, " ├── " otherwise
+      // gutter: selected → ▸, default → ─
       row.querySelector(".bl-gut").textContent =
         " " + branch + "\u2500" + (on ? "\u25b8" : "\u2500") + " ";
       row.classList.toggle("sel", on);
@@ -30,8 +32,7 @@ export function runBootloader(fsm, ctx) {
   };
 
   const bootNow = () => {
-    const mode = rows[idx].dataset.mode;
-    ctx.session.mode = mode === "win" ? "ez" : mode; // "windows" is a joke → ez
+    ctx.session.mode = rows[idx].dataset.mode;
     fsm.dispatch("advance");
   };
 
