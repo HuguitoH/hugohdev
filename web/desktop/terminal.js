@@ -16,8 +16,9 @@ export function mountTerminal(body) {
   };
 
   print("type 'help' to get started.");
-  body.addEventListener("pointerdown", () => input.focus());
-  input.addEventListener("keydown", (e) => {
+
+  const onBodyPointer = () => input.focus();
+  const onInputKeydown = (e) => {
     if (e.key !== "Enter") return;
     const cmd = input.value.trim();
     input.value = "";
@@ -29,6 +30,14 @@ export function mountTerminal(body) {
     if (cmd === "") return;
     const fn = COMMANDS[cmd.split(" ")[0]];
     print(fn ? fn() : `<span class="err">command not found: ${cmd}</span>`);
-  });
+  };
+
+  body.addEventListener("pointerdown", onBodyPointer);
+  input.addEventListener("keydown", onInputKeydown);
   setTimeout(() => input.focus(), 0);
+
+  return () => {
+    body.removeEventListener("pointerdown", onBodyPointer);
+    input.removeEventListener("keydown", onInputKeydown);
+  };
 }

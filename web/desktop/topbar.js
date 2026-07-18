@@ -3,18 +3,19 @@
 import { createScheduler } from "../core/scheduler.js";
 
 /* The OS top bar, composed of independent modules:
-   - clock + date : REAL, live
-   - network      : REAL (navigator.onLine + online/offline events)
-   - battery      : real where the Battery API exists (limited support), else the
-                    static HTML icon stays as chrome
-   - volume       : chrome — a browser cannot read system volume
-   - account      : decorative
-   Returns a teardown that clears its timer and listeners. */
-export function initTopbar({ workspaces, mode } = {}) {
+  - clock + date : REAL, live
+  - network      : REAL (navigator.onLine + online/offline events)
+  - battery      : real where the Battery API exists (limited support), else the
+                  static HTML icon stays as chrome
+  - volume       : chrome — a browser cannot read system volume
+  - account      : decorative
+  Returns a teardown that clears its timer and listeners. */
+
+export function initTopbar({ workspaces } = {}) {
   const sched = createScheduler();
   const pad = (n) => String(n).padStart(2, "0");
 
-  // --- clock + date (real, live) ---
+  // CLOCK
   const clockEl = document.getElementById("clock");
   const dateEl = document.getElementById("date");
   const tick = () => {
@@ -27,7 +28,7 @@ export function initTopbar({ workspaces, mode } = {}) {
   tick();
   sched.every(tick, 10000);
 
-  // --- network (real) --- toggle the <i>'s class, never set textContent to markup
+  // NETWORK — toggle the <i>'s class, never set textContent to markup
   const wifi = document.getElementById("wifi-icon");
   const syncNetwork = () => {
     if (!wifi) return;
@@ -39,38 +40,40 @@ export function initTopbar({ workspaces, mode } = {}) {
   window.addEventListener("online", syncNetwork);
   window.addEventListener("offline", syncNetwork);
 
-  // --- battery (real where supported) ---
+  // BATTERY
   const bat = document.getElementById("battery-icon");
   let alive = true;
   let batteryCleanup = null;
   if (bat && navigator.getBattery) {
-    navigator.getBattery().then((b) => {
-      if (!alive) return;
-      const sync = () => {
-        const pct = Math.round(b.level * 100);
-        bat.className =
-          "bi " +
-          (b.charging
-            ? "bi-battery-charging"
-            : pct > 66
-              ? "bi-battery-full"
-              : pct > 33
-                ? "bi-battery-half"
-                : "bi-battery");
-        bat.classList.toggle("warn", !b.charging && pct < 20);
-      };
-      sync();
-      b.addEventListener("levelchange", sync);
-      b.addEventListener("chargingchange", sync);
-      batteryCleanup = () => {
-        b.removeEventListener("levelchange", sync);
-        b.removeEventListener("chargingchange", sync);
-      };
-    });
+    navigator
+      .getBattery()
+      .then((b) => {
+        if (!alive) return;
+        const sync = () => {
+          const pct = Math.round(b.level * 100);
+          bat.className =
+            "bi " +
+            (b.charging
+              ? "bi-battery-charging"
+              : pct > 66
+                ? "bi-battery-full"
+                : pct > 33
+                  ? "bi-battery-half"
+                  : "bi-battery");
+          bat.classList.toggle("warn", !b.charging && pct < 20);
+        };
+        sync();
+        b.addEventListener("levelchange", sync);
+        b.addEventListener("chargingchange", sync);
+        batteryCleanup = () => {
+          b.removeEventListener("levelchange", sync);
+          b.removeEventListener("chargingchange", sync);
+        };
+      })
+      .catch(() => {});
   }
-  // volume + account: chrome — the static <i> in the HTML is all they need.
 
-  // --- workspace indicators ---
+  // WORKSPACES
   let wsTeardown = null;
   if (workspaces) {
     const wsEl = document.querySelector(".ws");
@@ -79,9 +82,10 @@ export function initTopbar({ workspaces, mode } = {}) {
       const span = document.createElement("span");
       span.textContent = i;
       span.dataset.ws = i;
-      if (mode === "dif") span.style.cursor = "pointer";
+      span.style.cursor = "pointer";
       wsEl.appendChild(span);
-      if (i < workspaces.count) wsEl.appendChild(document.createTextNode(" "));
+      if (i < workspaces.count)
+        wsEl.appendChild(document.createTextNode(" "));
     }
     const highlight = (n) => {
       for (const child of wsEl.children) {
@@ -92,13 +96,16 @@ export function initTopbar({ workspaces, mode } = {}) {
         }
       }
     };
-    if (mode === "dif") {
-      wsEl.addEventListener("click", (e) => {
-        const n = parseInt(e.target.dataset.ws, 10);
-        if (n) workspaces.switch(n);
-      });
-      wsTeardown = workspaces.onChange(highlight);
-    }
+    const onWsClick = (e) => {
+      const n = parseInt(e.target.dataset.ws, 10);
+      if (n) workspaces.switch(n);
+    };
+    wsEl.addEventListener("click", onWsClick);
+    const wsChangeCleanup = workspaces.onChange(highlight);
+    wsTeardown = () => {
+      wsEl.removeEventListener("click", onWsClick);
+      wsChangeCleanup();
+    };
     highlight(1);
   }
 
