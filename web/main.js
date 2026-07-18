@@ -3,7 +3,7 @@
 import { createFSM } from "./core/fsm.js";
 import { showScreen } from "./core/screens.js";
 import { runBootloader } from "./boot/bootloader.js";
-import { runBoot } from "./boot/boot-sequence.js";
+import { runBoot } from "./boot/snapshots/index.js";
 import { runDesktop } from "./desktop/desktop.js";
 
 /* Composition root — the ONE place that knows how the pieces fit together.
@@ -12,8 +12,8 @@ import { runDesktop } from "./desktop/desktop.js";
 const session = { mode: "ez" }; // chosen at the bootloader, read by the desktop
 
 const transitions = {
-  bootloader: { advance: "boot", skip: "desktop" },
-  boot: { advance: "desktop", skip: "desktop" },
+  bootloader: { advance: "boot" },
+  boot: { advance: "desktop", back: "bootloader" },
   desktop: { bootloader: "bootloader" },
 };
 
@@ -32,12 +32,7 @@ const fsm = createFSM({
 });
 
 function main() {
-  document
-    .getElementById("skip")
-    .addEventListener("click", () => fsm.dispatch("skip"));
-  const instant =
-    matchMedia("(prefers-reduced-motion: reduce)").matches ||
-    new URLSearchParams(location.search).has("skip");
+  const instant = matchMedia("(prefers-reduced-motion: reduce)").matches;
   fsm.start(instant ? "desktop" : "bootloader");
 }
 
