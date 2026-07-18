@@ -1,27 +1,73 @@
 "use strict";
 
-/* Content as data, separated from the code that renders it. When the API lands,
-   these become `await fetch(...)` calls — the render code won't change. */
+/* Content as data, separated from the code that renders it.
+  Projects and experience live in data/ (single source of truth).
+  Each loader tries the API first, falls back to a bundled import. */
 
-export const ASCII = String.raw`
-  _  _
- | || |
- | __ |
- |_||_|
- hugohdev`;
+/* SYSTEM DETECTION */
 
-export const PROJECTS = [
-  { name: "yotelollevo", area: "backend", mark: "\u2605" },
-  { name: "pqc-benchmarks", area: "security", mark: "\u2605" },
-  { name: "rc-shared-autonomy", area: "systems", mark: "\u26a1" },
-  { name: "gold-forecast", area: "ml", mark: "\u00b7" },
-  { name: "reservoir-forecast", area: "ml", mark: "\u00b7" },
-  { name: "homelab", area: "infra", mark: "\u00b7" },
-];
+const BROWSERS = { Edg: "Edge", OPR: "Opera", Firefox: "Firefox", Chrome: "Chrome" };
+
+export function detectSystem() {
+  const ua = navigator.userAgent;
+  const browser = Object.entries(BROWSERS).find(([k]) => ua.includes(k))?.[1] ?? "Chromium";
+
+  let os = navigator.platform || "unknown";
+  if (ua.includes("Linux")) os = "Arch Linux";
+  else if (ua.includes("Windows")) os = "Windows";
+  else if (ua.includes("Mac")) os = "macOS";
+
+  return {
+    os,
+    browser,
+    cpus: navigator.hardwareConcurrency ?? "?",
+    mem: navigator.deviceMemory ? `${navigator.deviceMemory} GB` : "?",
+    resolution: `${screen.width}\xd7${screen.height}`,
+  };
+}
+
+/* DATA LOADERS */
+
+function createLoader(apiPath, fallbackPath) {
+  let cache = null;
+  return async () => {
+    if (cache) return cache;
+    try {
+      const res = await fetch(apiPath);
+      if (!res.ok) throw new Error();
+      cache = await res.json();
+    } catch {
+      cache = await import(fallbackPath, { with: { type: "json" } }).then((m) => m.default);
+    }
+    return cache;
+  };
+}
+
+export const loadProjects = createLoader("/api/projects", "../../data/projects.json");
+export const loadExperience = createLoader("/api/experience", "../../data/experience.json");
+export const loadProfile = createLoader("/api/about", "../../data/profile.json");
+
+/* NEOFETCH DATA — single source of truth for about panel + terminal command */
+
+export function getNeofetchData() {
+  const sys = detectSystem();
+  return [
+    ["OS", "hugohdev OS"],
+    ["Host", `${sys.os} (${sys.browser})`],
+    ["Resolution", sys.resolution],
+    ["Shell", "zsh"],
+    ["CPUs", String(sys.cpus)],
+    ["RAM", sys.mem],
+    ["WM", "BSP Tree"],
+    ["Theme", "tokyo-night"],
+  ];
+}
+
+/* TERMINAL COMMANDS */
 
 const boot = performance.now();
 
-var NF_ASCII =
+const NF_ASCII =
   "       /\\ \n" +
   "      /  \\\n" +
   "     / /\\ \\\n" +
@@ -45,27 +91,9 @@ export const COMMANDS = {
     return "Connecting to hugo.dev ... (real Go/Wish TUI coming soon)";
   },
   neofetch: function () {
-    var ua = navigator.userAgent;
-    var browser = "Chromium";
-    if (ua.indexOf("Edg") !== -1) browser = "Edge";
-    else if (ua.indexOf("OPR") !== -1) browser = "Opera";
-    else if (ua.indexOf("Firefox") !== -1) browser = "Firefox";
-    else if (ua.indexOf("Chrome") !== -1) browser = "Chrome";
-
-    var os = navigator.platform || "unknown";
-    var cpus = navigator.hardwareConcurrency || "?";
-    var mem = navigator.deviceMemory ? navigator.deviceMemory + " GB" : "?";
-
-    return NF_ASCII +
-      "\n  ----------------------" +
-      "\n  OS        hugohdev OS" +
-      "\n  Host      " + os + " (" + browser + ")" +
-      "\n  Resolution " + screen.width + "x" + screen.height +
-      "\n  Shell     zsh" +
-      "\n  CPUs      " + cpus +
-      "\n  RAM       " + mem +
-      "\n  WM        BSP Tree" +
-      "\n  Theme     tokyo-night";
+    const data = getNeofetchData();
+    const lines = data.map(([k, v]) => `  ${k.padEnd(12)}${v}`).join("\n");
+    return NF_ASCII + "\n  ----------------------\n" + lines;
   },
   date: function () {
     return new Date().toString();
@@ -74,9 +102,9 @@ export const COMMANDS = {
     return "Portfolio OS v1 hugohdev 6.8.0-arch1-2 #1 SMP PREEMPT_DYNAMIC x86_64 GNU/Linux";
   },
   uptime: function () {
-    var sec = (performance.now() - boot) / 1000;
-    var m = Math.floor(sec / 60);
-    var s = Math.floor(sec % 60);
+    const sec = (performance.now() - boot) / 1000;
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
     return "up " + m + " min, " + s + " sec";
   },
   banner: function () {
