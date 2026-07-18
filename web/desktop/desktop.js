@@ -3,19 +3,17 @@
 import { MODES } from "../core/modes.js";
 import { createScheduler } from "../core/scheduler.js";
 import { createWorkspaces } from "../core/workspace.js";
-import { apps } from "./apps.js";
+import { apps } from "./apps/index.js";
 import { createCommandMenu } from "./command-menu.js";
 import { createCommands } from "./commands.js";
 import { createFloatingLayout } from "./layouts/floating.js";
-import { createTilingLayout } from "./layouts/tiling.js";
 import { initLeaderKey } from "./leader-key.js";
 import { initTopbar } from "./topbar.js";
 import { WindowManager } from "./window-manager.js";
 
-const LAYOUTS = { floating: createFloatingLayout, tiling: createTilingLayout };
-
 let wm = null;
 let topbarTeardown = null;
+let leaderKeyTeardown = null;
 let workspaces = null;
 let commandMenu = null;
 let commands = null;
@@ -31,33 +29,27 @@ export function runDesktop(fsm, ctx) {
       document.getElementById("windows"),
       apps,
       workspaces,
-      LAYOUTS[cfg.layout](),
+      createFloatingLayout(),
     );
     wireLaunchers(wm);
 
-    const commands = createCommands({ wm, workspaces, fsm, showKeybindings: () => commandMenu.showKeybindings() });
-    commandMenu = createCommandMenu({ commands }); // ← menu is a view of it
-    initLeaderKey({
+    commands = createCommands({ wm, workspaces, fsm, showKeybindings: () => commandMenu.showKeybindings() });
+    commandMenu = createCommandMenu({ commands });
+    leaderKeyTeardown = initLeaderKey({
       fsm,
-      mode,
-      wm,
-      commands, // ← leader runs from it
+      commands,
       onMenu: () => commandMenu.showSequential(),
       onKeybindings: () => commandMenu.showKeybindings(),
     });
 
-    topbarTeardown = initTopbar({ workspaces, mode });
-    document.body.classList.add(`mode-${mode}`);
+    topbarTeardown = initTopbar({ workspaces });
     wm.open(cfg.opensWith);
   }
 
   if (cfg.hints) {
     const td = document.querySelector("#toast .td");
     if (td) {
-      td.innerHTML =
-        mode === "dif"
-          ? `<b>:</b>+letter quick · <b>:Tab</b> menu · <b>:k</b> help`
-          : `click the dock or desktop icons`;
+      td.innerHTML = `<b>:</b>+letter quick · <b>:Tab</b> menu · <b>:k</b> help · click dock or desktop icons`;
     }
     sched.after(
       () => document.getElementById("toast").classList.add("show"),
@@ -70,18 +62,16 @@ export function runDesktop(fsm, ctx) {
   }
 
   return () => {
-    document.body.classList.remove(`mode-${mode}`);
     sched.clear();
+    leaderKeyTeardown?.();
     topbarTeardown?.();
-    wm?.layout?.destroy?.();
-    commandMenu?.hide();
-    document.getElementById("command-menu")?.remove();
-    document.getElementById("keybindings")?.remove();
+    commandMenu?.destroy();
     document.getElementById("windows").innerHTML = "";
     if (launcherHandler) document.removeEventListener("click", launcherHandler);
     launcherHandler = null;
     wm = null;
     topbarTeardown = null;
+    leaderKeyTeardown = null;
     workspaces = null;
     commandMenu = null;
     commands = null;
@@ -90,7 +80,6 @@ export function runDesktop(fsm, ctx) {
 
 let launcherHandler = null;
 
-/* Any element with data-app opens that app on click (declarative wiring). */
 function wireLaunchers(wm) {
   if (launcherHandler) document.removeEventListener("click", launcherHandler);
   launcherHandler = (e) => {
