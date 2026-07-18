@@ -2,16 +2,10 @@
 
 export const MODES = {
   ez: {
-    layout: "floating",
-    input: "mouse",
-    leaderKey: null,
     opensWith: "about",
     hints: true,
   },
-  dif: {
-    layout: "tiling",
-    input: "keyboard",
-    leaderKey: ":",
+  s3: {
     opensWith: "about",
     hints: true,
   },
