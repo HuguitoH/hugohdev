@@ -1,0 +1,61 @@
+{
+  "company": "Viewnext / IBM",
+  "role": "SIEM Engineer @ SOC",
+  "date": "7 months",
+  "type": "Internship",
+  "paragraphs": [
+    "My first job dropped me into a SOC with zero security background. I didn\u2019t know SIEM from SIM card. But they handed me a badge, pointed at the screens, and said \u201cyou\u2019ll figure it out.\u201d So I did. Not because I knew what I was doing \u2014 but because not knowing has never stopped me.",
+    "It was supposed to be an internship. But my leads gave me something better than a script \u2014 they gave me trust. I ended up owning automation for the entire SOC. Nobody asked me to. I just saw the gaps and filled them."
+  ],
+  "achievements": [
+    {
+      "n": 1,
+      "title": "Playbook Architect",
+      "desc": "Identity Enrichment, User Reputation, Phishing Response. Python + Cortex XSIAM. Manual investigation time cut in half."
+    },
+    {
+      "n": 2,
+      "title": "IOC Pipeline",
+      "desc": "MISP wired into QRadar. Threat intel landing in real time, filtered, reference sets ready."
+    },
+    {
+      "n": 3,
+      "title": "Workflow Automator",
+      "desc": "Ticket auto-completion, email transcriptions, internal loops that used to eat hours. Gone."
+    },
+    {
+      "n": 4,
+      "title": "Integration Specialist",
+      "desc": "QRadar, XSIAM, Palo Alto, OTRS. REST APIs gluing platforms never meant to talk to each other."
+    }
+  ],
+  "incident": "And then there was that server.\n\nStandard compliance check. SSH into a production box, run through the audit template \u2014 a basic guide of what to look for, what the ideal output should be. Simple. Except nothing matched. The configs were wrong, paths misaligned, values that should be there weren\u2019t. So I started fixing, chasing the 100%. One thing led to another. I pushed too hard and broke it.\n\nNo snapshot. Production. Server down. Boss went pale.\n\nBut I was already inside the mess. Thirty minutes unfixing and refixing, and the server was back. Not just back \u2014 better. Configs clean, logic sane, everything actually matching the template. They opened an audit case. Reviewed everything. Then moved on.\n\nNever touched a production box without a snapshot again. Learned that one the hard way.",
+  "stack": {
+    "then": [
+      "Python",
+      "XSIAM",
+      "QRadar",
+      "MISP",
+      "Palo Alto",
+      "REST APIs",
+      "IBM Security"
+    ],
+    "now": [
+      "Python",
+      "C",
+      "TS",
+      "JS",
+      "Java",
+      "Go",
+      "Bash",
+      "Django",
+      "Spring",
+      "PostgreSQL",
+      "Docker",
+      "Git",
+      "Pytorch",
+      "Cloudflare",
+      "CI/CD"
+    ]
+  }
+}

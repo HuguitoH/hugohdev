@@ -1,0 +1,108 @@
+[
+  {
+    "id": 1,
+    "name": "pqc-benchmarks",
+    "kind": "research",
+    "status": "done",
+    "tags": ["security", "cryptography"],
+    "hook": "When quantum computers break RSA, what replaces it on hardware the size of a credit card?",
+    "what": "My thesis asked what happens to the encryption that protects your bank, your messages, your entire digital life \u2014 when quantum computers finally break RSA. So I benchmarked NIST\u2019s post-quantum standards (Kyber-512, ML-DSA-44) against RSA-2048 and ECC-256 on a Raspberry Pi 5. 16,000 measurements, a full statistical pipeline, and a Qiskit simulation of Shor\u2019s algorithm.",
+    "highlights": [
+      "Kyber-512 keygen 2,345\u00d7 faster than RSA-2048 \u2014 perfect separation (Mann-Whitney U=0, r=1.000, p<0.001)",
+      "16,000 measurements \u00b7 8 metrics each \u00b7 no thermal throttling",
+      "full PQC TLS 1.3 handshake adds only +0.286 ms vs current ECC"
+    ],
+    "stack": ["Python", "liboqs", "Qiskit", "SciPy", "Raspberry Pi 5 (ARM64)"],
+    "links": {
+      "repo": "https://github.com/HuguitoH/PQC-Benchmarks",
+      "analysis": "https://nbviewer.org/github/HuguitoH/PQC-Benchmarks/blob/main/analysis/PQC_analysis.ipynb"
+    }
+  },
+  {
+    "id": 2,
+    "name": "yotelollevo",
+    "kind": "flagship",
+    "status": "done",
+    "tags": ["backend", "algorithms"],
+    "hook": "Validate an address against 1.5M records and optimize a delivery route \u2014 both in under a blink.",
+    "what": "How fast can address validation against 1.5M records, route optimization, and the physics of stacking packages in a van actually go? I built a logistics engine in Java to find out. The answer: under a blink.",
+    "highlights": [
+      "address validation vs 1.5M records in <1ms",
+      "route optimization in <15ms \u2014 hybrid nearest-neighbour + 2-Opt",
+      "LIFO-based physical load management"
+    ],
+    "stack": ["Java", "nearest-neighbour", "2-Opt"],
+    "links": {
+      "repo": "https://github.com/HuguitoH/yotellevo-logistics-engine"
+    }
+  },
+  {
+    "id": 3,
+    "name": "homelab",
+    "kind": "systems",
+    "status": "done",
+    "tags": ["infra", "devops"],
+    "hook": "A real backend needs a real place to run \u2014 so I built one on a Raspberry Pi.",
+    "what": "Every real backend needs a real place to run. So I built one on a Raspberry Pi \u2014 containerized services behind Nginx and a Cloudflare Tunnel, with Prometheus and Grafana watching everything. Infrastructure-as-code, because if you can\u2019t reproduce it, it doesn\u2019t count.",
+    "highlights": [
+      "infrastructure-as-code (GitOps)",
+      "Docker \u00b7 Nginx \u00b7 Cloudflare Tunnel",
+      "Prometheus + Grafana observability"
+    ],
+    "stack": ["Docker", "Nginx", "Cloudflare", "Prometheus", "Grafana", "Ubuntu Server"],
+    "links": {
+      "repo": "https://github.com/HuguitoH/Homelab"
+    }
+  },
+  {
+    "id": 4,
+    "name": "stem-buddy",
+    "kind": "game",
+    "status": "wip",
+    "tags": ["backend", "ai", "game"],
+    "hook": "Learn to code by writing real Python to bend the physics of a 3D game.",
+    "what": "What if learning to code felt less like memorizing syntax and more like playing a game? An open-source 3D platformer for learning to code by coding \u2014 six worlds, real Python, an AI tutor. Still in early design, but the vision is clear.",
+    "highlights": [
+      "player code runs in ephemeral Docker sandboxes to change game physics",
+      "multi-agent LLM tutor (CrewAI / LangGraph via Ollama)",
+      "FastAPI backend + Godot/Unity, WebSocket telemetry"
+    ],
+    "stack": ["FastAPI", "Python (asyncio)", "Docker SDK", "CrewAI / LangGraph", "Ollama", "Godot / Unity"],
+    "links": {}
+  },
+  {
+    "id": 5,
+    "name": "rc-shared-autonomy",
+    "kind": "systems",
+    "status": "wip",
+    "tags": ["robotics", "control-systems"],
+    "hook": "Can a human and a controller share the wheel of a scale car without fighting for it?",
+    "what": "I wanted to build something where human instinct and machine precision share the same steering wheel. A 1:10-scale RC buggy with shared autonomy \u2014 the human sets direction, a reactive loop keeps it from spinning out. Real-time constraints, real hardware, and still very much in progress.",
+    "highlights": [
+      "shared human / controller steering",
+      "reactive stability control loop",
+      "1:10-scale RC platform \u00b7 real-time constraints"
+    ],
+    "stack": ["Python", "C++", "ROS"],
+    "links": {}
+  },
+  {
+    "id": 6,
+    "name": "gold-forecast",
+    "kind": "ml",
+    "status": "done",
+    "tags": ["time-series", "finance"],
+    "hook": "Forecast tomorrow\u2019s gold price \u2014 without leaking the future into the model.",
+    "what": "I wanted to predict gold prices without cheating. Walk-forward XGBoost, 28 features I actually justified through EDA, a live yfinance feed, and SHAP for explainability. RMSE of $114, R\u00b2 of 0.80 \u2014 deployed as a Streamlit dashboard so you can see it for yourself.",
+    "highlights": [
+      "RMSE $114 \u00b2 R\u00b2 = 0.80",
+      "28 EDA-justified features",
+      "walk-forward validation \u00b7 live yfinance feed"
+    ],
+    "stack": ["Python", "XGBoost", "SHAP", "Streamlit", "Plotly"],
+    "links": {
+      "repo": "https://github.com/HuguitoH/gold-forecast",
+      "demo": "https://gold-forecast-ml.streamlit.app/"
+    }
+  }
+]

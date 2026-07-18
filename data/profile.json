@@ -1,0 +1,18 @@
+{
+  "name": "Hugo",
+  "location": "Madrid, ES",
+  "bio": "backend engineer & full-stack in progress",
+  "email": "hugohdeveloper@gmail.com",
+  "links": {
+    "github": "https://github.com/HuguitoH",
+    "linkedin": "https://www.linkedin.com/in/hugoh-developer/"
+  },
+  "education": [
+    "HND in Software Engineering, AI & Applied Computing \u2014 Distinction (100/100)",
+    "BSc at Canterbury Christ Church (Sep '26\u2013'27)"
+  ],
+  "philosophy": "Ask impossible questions. Build improbable things.",
+  "intro": "Hey, I'm Hugo \u2014 a software engineering student obsessed with backend logic and understanding how things tick. Always looking for the next challenge that breaks my brain a little.",
+  "howIWork": "I learn things the hard way \u2014 deep dives into the rabbit hole until I own the topic. The more friction, the better. If a problem looks like it will break me, that's exactly where I want to be. I'll spend hours, nights, 4am sessions (like right now writing this) because it doesn't feel like work when curiosity is driving.",
+  "aboutPhilosophy": "I ask questions that have no business being asked. That curiosity makes me build things \u2014 sometimes like a madman (or so I've been told). \"Is this possible?\" \u2192 I build it, design it, or find the logic in it. I've fallen plenty of times. But that's how you learn \u2014 by breaking things, fixing them, or creating something new."
+}
