@@ -36,7 +36,13 @@ ssh TUI (Go / Wish) ───┘
 
 ### Web only (no API)
 
-Open `web/index.html` in a browser.
+Serve the repo root over HTTP — ES modules and the `data/` fallback don't work from `file://`:
+
+```bash
+python -m http.server 8080
+```
+
+Open `http://localhost:8080/web/`. The desktop reads `data/` directly as fallback.
 
 ### Full stack (API + web)
 
@@ -46,6 +52,9 @@ uv sync                        # install deps (or: python -m venv .venv && .venv
 cp .env.example .env           # edit with your Resend API key
 uvicorn main:app --host 0.0.0.0 --port 8000
 ```
+
+> Tip: add `--reload-include "*.json"` if you edit `data/` while the dev server runs —
+> by default `--reload` only watches `.py` files, and `data/` is loaded once at startup.
 
 Open `http://localhost:8000` — the API serves both the endpoints and the web desktop.
 
@@ -80,9 +89,10 @@ See [`api/README.md`](api/README.md) for detailed API docs.
 ## Key decisions
 
 - **Linux/Omarchy idiom**, not a Windows or Mac clone — authentic, differentiated.
-- **Boot is a finite state machine** (`bootloader → boot → desktop`), skippable at every step.
-- **Desktop is a legible layer** (folders, dock, auto-opening About) with tiling and
-  keyboard shortcuts as a power-user flavour on top.
+- **Boot is a finite state machine** (`bootloader → boot → desktop`) that auto-boots after a
+  countdown and honours `prefers-reduced-motion`.
+- **Desktop is a legible layer** — folders for data, app icons for tools, auto-opening About —
+  with keyboard shortcuts as a power-user flavour on top.
 - **Projects organised by area, tagged by flag, ranked by depth of treatment.** Everything
   present; attention directed. Nothing faked.
 - **Web is vanilla + zero-build for now**; a bundler (Vite) and components arrive when the
