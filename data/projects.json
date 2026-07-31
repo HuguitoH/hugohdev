@@ -49,7 +49,14 @@
       "Docker \u00b7 Nginx \u00b7 Cloudflare Tunnel",
       "Prometheus + Grafana observability"
     ],
-    "stack": ["Docker", "Nginx", "Cloudflare", "Prometheus", "Grafana", "Ubuntu Server"],
+    "stack": [
+      "Docker",
+      "Nginx",
+      "Cloudflare",
+      "Prometheus",
+      "Grafana",
+      "Ubuntu Server"
+    ],
     "links": {
       "repo": "https://github.com/HuguitoH/Homelab"
     }
@@ -67,7 +74,14 @@
       "multi-agent LLM tutor (CrewAI / LangGraph via Ollama)",
       "FastAPI backend + Godot/Unity, WebSocket telemetry"
     ],
-    "stack": ["FastAPI", "Python (asyncio)", "Docker SDK", "CrewAI / LangGraph", "Ollama", "Godot / Unity"],
+    "stack": [
+      "FastAPI",
+      "Python (asyncio)",
+      "Docker SDK",
+      "CrewAI / LangGraph",
+      "Ollama",
+      "Godot / Unity"
+    ],
     "links": {}
   },
   {
@@ -103,6 +117,32 @@
     "links": {
       "repo": "https://github.com/HuguitoH/gold-forecast",
       "demo": "https://gold-forecast-ml.streamlit.app/"
+    }
+  },
+  {
+    "id": 7,
+    "name": "reservoir-forecast",
+    "kind": "ml",
+    "status": "done",
+    "tags": ["time-series", "climate"],
+    "hook": "Can 279 monthly readings beat a deep learning model at predicting when Madrid runs dry?",
+    "what": "I wanted to know when Madrid's reservoirs run dry. Twenty-four years of monthly capacity data from Canal de Isabel II \u2014 13 reservoirs, just 279 readings. I pitted XGBoost against a Bidirectional LSTM, SARIMAX, and Prophet for drought risk. Deep learning had every advantage and still lost: well-engineered lag and rolling features beat the LSTM, so XGBoost ships to production. The live dashboard lets you watch the water yourself.",
+    "highlights": [
+      "XGBoost: R\u00b2=0.82, MAPE 4.6%, 95.4% accuracy \u2014 picked for production over the LSTM (MAPE 6.7%)",
+      "33 unit tests \u00b7 98% coverage",
+      "live 4-page Streamlit dashboard: system overview, model comparison, drought analysis, reservoir explorer"
+    ],
+    "stack": [
+      "Python",
+      "XGBoost",
+      "TensorFlow/Keras",
+      "statsmodels",
+      "Prophet",
+      "Streamlit"
+    ],
+    "links": {
+      "repo": "https://github.com/HuguitoH/reservoir-forecast",
+      "demo": "https://reservoir-forecast.streamlit.app/"
     }
   }
 ]

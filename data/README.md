@@ -28,6 +28,11 @@ Array of project objects:
 }
 ```
 
+Notes:
+- `tags`: keep to **2** — the web project list shows the first two.
+- `links` keys are free-form; the UI maps known keys to icons (`repo`, `demo`,
+  `analysis`) and any other key renders with a generic link icon.
+
 ### profile.json
 
 ```json
