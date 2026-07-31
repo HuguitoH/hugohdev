@@ -1,6 +1,7 @@
 "use strict";
 
 import { COMMANDS } from "../data/content.js";
+import { escapeHtml } from "../core/escape.js";
 
 /* The terminal app: a tiny REPL. Mounts into a window body provided by the WM. */
 export function mountTerminal(body) {
@@ -11,7 +12,7 @@ export function mountTerminal(body) {
   const out = body.querySelector(".term-out");
   const input = body.querySelector(".term-in");
   const print = (html) => {
-    out.innerHTML += `<div>${html}</div>`;
+    out.insertAdjacentHTML("beforeend", `<div>${html}</div>`);
     body.scrollTop = body.scrollHeight;
   };
 
@@ -22,14 +23,14 @@ export function mountTerminal(body) {
     if (e.key !== "Enter") return;
     const cmd = input.value.trim();
     input.value = "";
-    if (cmd) print(`<span class="prompt">$</span> ${cmd}`);
+    if (cmd) print(`<span class="prompt">$</span> ${escapeHtml(cmd)}`);
     if (cmd === "clear") {
       out.innerHTML = "";
       return;
     }
     if (cmd === "") return;
     const fn = COMMANDS[cmd.split(" ")[0]];
-    print(fn ? fn() : `<span class="err">command not found: ${cmd}</span>`);
+    print(fn ? fn() : `<span class="err">command not found: ${escapeHtml(cmd)}</span>`);
   };
 
   body.addEventListener("pointerdown", onBodyPointer);

@@ -66,6 +66,11 @@ export function runDesktop(fsm, ctx) {
     leaderKeyTeardown?.();
     topbarTeardown?.();
     commandMenu?.destroy();
+    const toastEl = document.getElementById("toast");
+    if (toastEl) {
+      clearTimeout(toastEl._nt);
+      toastEl.classList.remove("show");
+    }
     document.getElementById("windows").innerHTML = "";
     if (launcherHandler) document.removeEventListener("click", launcherHandler);
     launcherHandler = null;

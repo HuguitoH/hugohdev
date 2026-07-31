@@ -34,13 +34,13 @@ def list_projects(
             if any(t in p.get("tags", []) for t in tag_list)
         ]
     if search:
-        q = search.lower()
+        search_term = search.lower()
         results = [
             p for p in results
-            if q in p.get("name", "").lower()
-            or q in p.get("hook", "").lower()
-            or q in p.get("what", "").lower()
-            or any(q in t.lower() for t in p.get("tags", []))
+            if search_term in p.get("name", "").lower()
+            or search_term in p.get("hook", "").lower()
+            or search_term in p.get("what", "").lower()
+            or any(search_term in t.lower() for t in p.get("tags", []))
         ]
 
     return results

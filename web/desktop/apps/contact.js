@@ -1,6 +1,7 @@
 "use strict";
 
 import { loadProfile } from "../../data/content.js";
+import { escapeHtml, safeUrl } from "../../core/escape.js";
 
 export async function mountContact(body) {
   body.classList.add("contact");
@@ -15,15 +16,18 @@ export async function mountContact(body) {
   const links = profile.links || {};
   const email = profile.email || "hugohdeveloper@gmail.com";
   const location = profile.location || "Madrid, ES";
-  const githubUser = links.github?.split("/").pop() || "HuguitoH";
-  const linkedinPath = links.linkedin?.split("/in/").pop() || "hugohernandezmoreno";
+  const githubUrl = safeUrl(links.github) || "https://github.com/HuguitoH";
+  const linkedinUrl = safeUrl(links.linkedin) || "https://www.linkedin.com/in/hugoh-developer/";
+  const githubUser = escapeHtml(links.github?.split("/").pop() || "HuguitoH");
+  const linkedinPath = escapeHtml(links.linkedin?.split("/in/").pop() || "hugohernandezmoreno");
+  const emailEsc = escapeHtml(email);
 
   body.innerHTML = `
     <div class="ct-info">
-      <div class="ct-info-line">hugo@hugohdev \u00b7 ${location}</div>
-      <div class="ct-info-line">github   <a href="${links.github || "https://github.com/HuguitoH"}" target="_blank" rel="noopener">github.com/${githubUser}</a></div>
-      <div class="ct-info-line">linkedin <a href="${links.linkedin || "https://www.linkedin.com/in/hugoh-developer/"}" target="_blank" rel="noopener">/in/${linkedinPath}</a></div>
-      <div class="ct-info-line">email    <a href="mailto:${email}">${email}</a></div>
+      <div class="ct-info-line">hugo@hugohdev \u00b7 ${escapeHtml(location)}</div>
+      <div class="ct-info-line">github   <a href="${githubUrl}" target="_blank" rel="noopener">github.com/${githubUser}</a></div>
+      <div class="ct-info-line">linkedin <a href="${linkedinUrl}" target="_blank" rel="noopener">/in/${linkedinPath}</a></div>
+      <div class="ct-info-line">email    <a href="mailto:${emailEsc}">${emailEsc}</a></div>
     </div>
     <div class="ct-sep"></div>
     <div class="ct-out"></div>
@@ -39,7 +43,7 @@ export async function mountContact(body) {
   const statusEl = body.querySelector(".ct-status");
 
   const print = (html) => {
-    out.innerHTML += `<div>${html}</div>`;
+    out.insertAdjacentHTML("beforeend", `<div>${html}</div>`);
     out.scrollTop = out.scrollHeight;
   };
   const setPrompt = (txt) => {
@@ -125,7 +129,7 @@ export async function mountContact(body) {
       if (!val) return;
       statusEl.textContent = "";
       print(
-        `<span class="ct-echo"><span class="ct-prompt">contact&gt;</span> ${val}</span>`,
+        `<span class="ct-echo"><span class="ct-prompt">contact&gt;</span> ${escapeHtml(val)}</span>`,
       );
       if (val === "contact --send") {
         state = "collecting";
@@ -139,7 +143,7 @@ export async function mountContact(body) {
     } else if (state === "collecting") {
       if (!val) return;
       print(
-        `<span class="ct-echo"><span class="ct-prompt">${FIELDS[fieldIdx].prompt}</span> ${val}</span>`,
+        `<span class="ct-echo"><span class="ct-prompt">${FIELDS[fieldIdx].prompt}</span> ${escapeHtml(val)}</span>`,
       );
       advance(val);
     }

@@ -86,7 +86,7 @@ export function runSnapshot2(fsm, sched) {
 
   const scrollEl = pre.parentElement;
   lines.forEach((l, i) => sched.after(() => {
-    pre.innerHTML += l + "\n";
+    pre.insertAdjacentHTML("beforeend", l + "\n");
     scrollEl.scrollTop = scrollEl.scrollHeight;
   }, 120 * i));
 

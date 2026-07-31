@@ -18,6 +18,14 @@
   --dur: 120ms;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --hover: rgba(255, 255, 255, 0.05);
+  --kind-flagship: #ff9e64;
+  --kind-research: #bb9af7;
+  --kind-systems: #7aa2f7;
+  --kind-ml: #2ac3de;
+  --kind-game: #f7768e;
+  --border-focus: #3a445f;
+  --sel-bg: #c9c9ec;
+  --sel-fg: #0a0a0e;
 }
 * {
   box-sizing: border-box;
@@ -129,8 +137,8 @@ body {
   border-radius: 2px;
 }
 .bl-boot.sel .bl-hl {
-  background: #c9c9ec;
-  color: #0a0a0e;
+  background: var(--sel-bg);
+  color: var(--sel-fg);
 }
 .bl-desc {
   color: var(--muted);
@@ -141,6 +149,104 @@ body {
   color: var(--muted);
   font-size: 13px;
   margin-top: 6px;
+}
+
+/* bootloader overlays (S = firmware setup, B = blank entry / grub) */
+.bl-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  background: var(--bg);
+  z-index: 5;
+}
+.bl-overlay-title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  color: var(--primary);
+  letter-spacing: 1px;
+}
+.bl-overlay-body {
+  width: min(560px, 82vw);
+}
+.bl-overlay-hint {
+  color: var(--muted);
+  font-size: 13px;
+}
+.bl-overlay-hint .k {
+  color: var(--primary);
+  font-family: var(--font-display);
+}
+
+/* firmware setup table */
+.bl-setup {
+  border: 1px solid var(--border);
+  font-size: 14px;
+  text-align: left;
+}
+.bl-setup-head {
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--border);
+  color: var(--info);
+  font-family: var(--font-display);
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+.bl-setup-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 6px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.bl-setup-row:last-child {
+  border-bottom: none;
+}
+.bl-setup-row span {
+  color: var(--muted);
+}
+.bl-setup-row b {
+  color: var(--fg);
+  font-weight: 500;
+}
+
+/* grub prompt */
+.bl-grub {
+  text-align: left;
+}
+.bl-grub-out {
+  white-space: pre-wrap;
+  color: var(--fg);
+  font-size: 14px;
+  line-height: 1.5;
+  margin-bottom: 8px;
+  min-height: 100px;
+  max-height: 40vh;
+  overflow-y: auto;
+}
+.bl-grub-in {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.bl-grub-prompt {
+  color: var(--info);
+  font-family: var(--font-display);
+  font-size: 14px;
+}
+.bl-grub-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  outline: none;
+  caret-color: var(--primary);
 }
 
 /* ---------- boot: BIG logo, fills bottom→top in pixel steps ---------- */
@@ -188,11 +294,6 @@ body {
 }
 .bootlog .dim {
   color: var(--muted);
-}
-.bootlog .sep {
-  color: var(--primary);
-  margin-top: 10px;
-  margin-bottom: 4px;
 }
 .corner {
   position: absolute;
@@ -409,9 +510,6 @@ body {
   color: var(--fg);
   letter-spacing: 3px;
 }
-.topbar .ws b {
-  color: var(--primary);
-}
 .topbar .right i {
   line-height: 1;
 }
@@ -423,29 +521,6 @@ body {
 }
 .topbar #date {
   color: var(--muted);
-}
-.topbar .status-icon {
-  height: 100%;
-  display: flex;
-  align-items: center;
-  padding: 0 6px;
-  margin-left: 4px;
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1;
-}
-.topbar .status-icon.ok {
-  color: var(--primary);
-}
-.topbar .status-icon.warn {
-  color: var(--warn);
-}
-
-.icons-right {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0 6px;
 }
 
 .folders {
@@ -515,7 +590,7 @@ body {
   transition: transform 0.25s cubic-bezier(0.19, 1, 0.22, 1);
 }
 .window.focused {
-  border-color: #3a445f;
+  border-color: var(--border-focus);
 }
 .window.dragging {
   opacity: 0.96;
@@ -839,11 +914,11 @@ body {
 }
 
 /* kind marker colors */
-.kind-flagship { color: #ff9e64; }
-.kind-research { color: #bb9af7; }
-.kind-systems { color: var(--info); }
-.kind-ml { color: var(--warn); }
-.kind-game { color: var(--error); }
+.kind-flagship { color: var(--kind-flagship); }
+.kind-research { color: var(--kind-research); }
+.kind-systems { color: var(--kind-systems); }
+.kind-ml { color: var(--kind-ml); }
+.kind-game { color: var(--kind-game); }
 
 /* detail pane */
 .proj-detail {
@@ -1180,9 +1255,6 @@ body {
 .leader-hint b {
   color: var(--primary);
 }
-.leader-hint .lh-divider {
-  color: var(--muted);
-}
 
 /* dock */
 .dock {
@@ -1388,7 +1460,7 @@ body {
   display: none;
   position: fixed;
   inset: 0;
-  z-index: 1000;
+  z-index: 10000;
   background: rgba(0, 0, 0, 0.55);
   align-items: center;
   justify-content: center;

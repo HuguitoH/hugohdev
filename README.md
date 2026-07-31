@@ -36,7 +36,7 @@ ssh TUI (Go / Wish) ───┘
 
 ### Web only (no API)
 
-Open `web/index.html` in a browser. Append `?skip` to jump straight to the desktop.
+Open `web/index.html` in a browser.
 
 ### Full stack (API + web)
 
@@ -80,7 +80,7 @@ See [`api/README.md`](api/README.md) for detailed API docs.
 ## Key decisions
 
 - **Linux/Omarchy idiom**, not a Windows or Mac clone — authentic, differentiated.
-- **Boot is a finite state machine** (`boot → login → desktop`), skippable from any state.
+- **Boot is a finite state machine** (`bootloader → boot → desktop`), skippable at every step.
 - **Desktop is a legible layer** (folders, dock, auto-opening About) with tiling and
   keyboard shortcuts as a power-user flavour on top.
 - **Projects organised by area, tagged by flag, ranked by depth of treatment.** Everything

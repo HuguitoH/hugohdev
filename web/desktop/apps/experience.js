@@ -1,6 +1,9 @@
 "use strict";
 
 import { loadExperience } from "../../data/content.js";
+import { escapeHtml } from "../../core/escape.js";
+
+const REQUIRED = ["company", "role", "date", "type", "paragraphs", "achievements", "incident", "stack"];
 
 export async function mountExperience(body) {
   body.classList.add("experience");
@@ -13,14 +16,20 @@ export async function mountExperience(body) {
     return;
   }
 
+  const missing = REQUIRED.filter((k) => e[k] == null);
+  if (missing.length || !Array.isArray(e.paragraphs) || !Array.isArray(e.achievements)) {
+    body.innerHTML = `<div class="exp-err">Experience data is incomplete (missing: ${missing.join(", ")}).</div>`;
+    return;
+  }
+
   const badges = (items) =>
-    items.map((t) => `<span class="exp-badge">${t}</span>`).join("");
+    (items || []).map((t) => `<span class="exp-badge">${escapeHtml(t)}</span>`).join("");
 
   const chapters = [
     {
       label: "ARRIVAL",
       body: `
-        <p>${e.paragraphs[0]}</p>
+        <p>${escapeHtml(e.paragraphs[0])}</p>
         <div class="exp-stack-heading">STACK</div>
         <div class="exp-stack-toggle">
           <button class="exp-toggle-btn active" data-stack="then">THEN</button>
@@ -34,15 +43,15 @@ export async function mountExperience(body) {
     {
       label: "WHAT I BUILT",
       body: `
-        <p>${e.paragraphs[1]}</p>
+        <p>${escapeHtml(e.paragraphs[1])}</p>
         <div class="exp-logros">
           ${e.achievements
             .map(
               (a) => `
             <div class="exp-logro">
-              <span class="exp-logro-n">${a.n}.</span>
-              <span class="exp-logro-t">${a.title}</span>
-              <span class="exp-logro-d">${a.desc}</span>
+              <span class="exp-logro-n">${escapeHtml(a.n)}.</span>
+              <span class="exp-logro-t">${escapeHtml(a.title)}</span>
+              <span class="exp-logro-d">${escapeHtml(a.desc)}</span>
             </div>`,
             )
             .join("")}
@@ -54,7 +63,7 @@ export async function mountExperience(body) {
         <div class="exp-incident">
           ${e.incident
             .split("\n\n")
-            .map((p) => `<p>${p.trim()}</p>`)
+            .map((p) => `<p>${escapeHtml(p.trim())}</p>`)
             .join("")}
         </div>`,
     },
@@ -62,8 +71,8 @@ export async function mountExperience(body) {
 
   body.innerHTML = `
     <div class="exp-header">
-      <div class="exp-company">${e.company}</div>
-      <div class="exp-meta">${e.role} · ${e.date} · ${e.type}</div>
+      <div class="exp-company">${escapeHtml(e.company)}</div>
+      <div class="exp-meta">${escapeHtml(e.role)} · ${escapeHtml(e.date)} · ${escapeHtml(e.type)}</div>
     </div>
 
     <div class="exp-chapters" id="exp-chapters">

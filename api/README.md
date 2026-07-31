@@ -51,7 +51,8 @@ cp .env.example .env
 |----------|----------|---------|-------------|
 | `RESEND_API_KEY` | Yes (for contact) | — | Resend API key for sending emails |
 | `CONTACT_TO` | No | `hugohdeveloper@gmail.com` | Email address to receive contact messages |
-| `ALLOWED_ORIGINS` | No | `http://localhost:8080` | Comma-separated CORS origins |
+| `CONTACT_SENDER` | No | `hugohdev contact <onboarding@resend.dev>` | Sender identity for outgoing emails |
+| `ALLOWED_ORIGINS` | No | `http://localhost:8080,http://localhost:3000` | Comma-separated CORS origins |
 
 ### Run
 
@@ -79,13 +80,10 @@ docker compose up --build
 ```
 api/
 ├── main.py              # Composition root: app, middleware, lifespan, static mount
-├── deps/
-│   ├── config.py        # pydantic-settings: env vars, typed config
+├── infra/
+│   ├── config.py        # pydantic-settings: env vars, typed config, rate limiter
 │   └── data.py          # JSON data loading at startup
 ├── models/
-│   ├── project.py       # Project schema (Literal kinds, id: int)
-│   ├── profile.py       # Profile, ContactInfo schemas
-│   ├── experience.py    # Experience, Achievement, Stack schemas
 │   └── contact.py       # ContactPayload (validated), ContactResponse
 ├── routes/
 │   ├── projects.py      # GET /api/projects, GET /api/projects/:id

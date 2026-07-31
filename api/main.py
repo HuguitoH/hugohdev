@@ -47,7 +47,7 @@ logging.basicConfig(
 )
 
 # APP
-app = FastAPI(title="hugohdev-api", version="0.3.0", lifespan=lifespan)
+app = FastAPI(title="hugohdev-api", version="0.4.0", lifespan=lifespan)
 
 app.state.limiter = limiter
 

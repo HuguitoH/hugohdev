@@ -1,6 +1,7 @@
 "use strict";
 
 import { loadProjects } from "../../data/content.js";
+import { escapeHtml, safeUrl } from "../../core/escape.js";
 
 const MARKERS = {
   flagship: "*",
@@ -15,6 +16,8 @@ const LINK_ICONS = {
   demo: "box-arrow-up-right",
   analysis: "journal",
 };
+
+const REQUIRED = ["name", "kind", "hook", "what", "highlights", "stack", "links"];
 
 export async function mountProjects(body) {
   body.classList.add("projects");
@@ -37,9 +40,9 @@ export async function mountProjects(body) {
   list.innerHTML = PROJECTS.map(
     (p, i) =>
       `<div class="proj-item${p.status === "wip" ? " wip" : ""}" data-idx="${i}">
-        <span class="mark kind-${p.kind}">${MARKERS[p.kind] || "\u00b7"}</span>
-        <span class="name">${p.name}</span>
-        <span class="tag">${p.tags.join(" · ")}</span>
+        <span class="mark kind-${escapeHtml(p.kind)}">${MARKERS[p.kind] || "\u00b7"}</span>
+        <span class="name">${escapeHtml(p.name)}</span>
+        <span class="tag">${(p.tags || []).slice(0, 2).map(escapeHtml).join(" \u00b7 ")}</span>
       </div>`,
   ).join("");
 
@@ -54,25 +57,33 @@ export async function mountProjects(body) {
       .querySelectorAll(".proj-item")
       .forEach((el, i) => el.classList.toggle("active", i === idx));
 
+    const missing = REQUIRED.filter((k) => p[k] == null);
+    if (missing.length) {
+      detail.innerHTML = `<div class="proj-err">Incomplete project entry (missing: ${missing.join(", ")}).</div>`;
+      return;
+    }
+
     const linksHtml = Object.entries(p.links)
-      .map(
-        ([k, v]) =>
-          `<a class="proj-link" href="${v}" target="_blank" rel="noopener"><i class="bi bi-${LINK_ICONS[k] || "link-45deg"}"></i> ${k}</a>`,
-      )
+      .map(([k, v]) => {
+        const url = safeUrl(v);
+        return url
+          ? `<a class="proj-link" href="${url}" target="_blank" rel="noopener"><i class="bi bi-${LINK_ICONS[k] || "link-45deg"}"></i> ${escapeHtml(k)}</a>`
+          : "";
+      })
       .join("");
 
     detail.innerHTML = `
-      <div class="proj-detail-name kind-${p.kind}">${p.name}</div>
-      <div class="proj-hook">${p.hook}</div>
-      <div class="proj-what">${p.what}</div>
+      <div class="proj-detail-name kind-${escapeHtml(p.kind)}">${escapeHtml(p.name)}</div>
+      <div class="proj-hook">${escapeHtml(p.hook)}</div>
+      <div class="proj-what">${escapeHtml(p.what)}</div>
       <div class="proj-highlights">${p.highlights
         .map(
           (h, i) =>
-            `<div class="proj-highlight"><span class="proj-hl-n">${i + 1}.</span> ${h}</div>`,
+            `<div class="proj-highlight"><span class="proj-hl-n">${i + 1}.</span> ${escapeHtml(h)}</div>`,
         )
         .join("")}</div>
       <div class="proj-stack">${p.stack
-        .map((s) => `<span class="proj-badge kind-${p.kind}">${s}</span>`)
+        .map((s) => `<span class="proj-badge kind-${escapeHtml(p.kind)}">${escapeHtml(s)}</span>`)
         .join("")}</div>
       ${linksHtml ? `<div class="proj-links">${linksHtml}</div>` : ""}`;
   }

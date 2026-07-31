@@ -11,7 +11,7 @@ export function runNormalBoot(fsm, sched) {
   const el = document.getElementById("bootlog");
   el.innerHTML = "";
   const append = (html) => {
-    el.innerHTML += html;
+    el.insertAdjacentHTML("beforeend", html);
     el.scrollTop = el.scrollHeight;
   };
 

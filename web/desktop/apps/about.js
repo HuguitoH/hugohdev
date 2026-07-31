@@ -2,6 +2,7 @@
 
 import { loadProfile, getNeofetchData } from "../../data/content.js";
 import { startH3D } from "../../data/h3d.js";
+import { escapeHtml } from "../../core/escape.js";
 
 function buildNeofetch() {
   return getNeofetchData()
@@ -23,7 +24,7 @@ export async function mountAbout(body) {
   }
 
   const education = (profile.education || [])
-    .map((e) => `<div class="about-row">\u25b8 ${e}</div>`)
+    .map((e) => `<div class="about-row">\u25b8 ${escapeHtml(e)}</div>`)
     .join("");
 
   body.innerHTML = `
@@ -43,10 +44,10 @@ export async function mountAbout(body) {
     <div class="about-scroll">
       <div class="about-cols">
         <div class="about-left">
-          <div class="about-intro">${profile.intro || ""}</div>
+          <div class="about-intro">${escapeHtml(profile.intro || "")}</div>
 
           <div class="about-h">HOW I WORK</div>
-          <div class="about-row">${profile.howIWork || ""}</div>
+          <div class="about-row">${escapeHtml(profile.howIWork || "")}</div>
         </div>
 
         <div class="about-right">
@@ -54,12 +55,12 @@ export async function mountAbout(body) {
           ${education}
 
           <div class="about-h">MY PHILOSOPHY</div>
-          <div class="about-row">${profile.aboutPhilosophy || ""}</div>
+          <div class="about-row">${escapeHtml(profile.aboutPhilosophy || "")}</div>
         </div>
       </div>
 
       <div class="about-motto">
-        &ldquo;${profile.philosophy || ""}&rdquo;
+        &ldquo;${escapeHtml(profile.philosophy || "")}&rdquo;
       </div>
     </div>`;
 
