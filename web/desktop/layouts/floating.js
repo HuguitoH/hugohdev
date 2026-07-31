@@ -1,18 +1,38 @@
 "use strict";
 
 const TOPBAR_HEIGHT = 34;
+const MARGIN = 24;
 const INITIAL_X = 150;
 const INITIAL_Y = 90;
-const CASCADE_OFFSET = 26;
+const CASCADE_OFFSET = 40;
+
+function clampRect(r, vw, vh) {
+  r.x = Math.max(MARGIN, Math.min(r.x, vw - MARGIN - r.w));
+  r.y = Math.max(TOPBAR_HEIGHT + MARGIN, Math.min(r.y, vh - MARGIN - r.h));
+  return r;
+}
 
 export function createFloatingLayout() {
   return {
     onOpen(win, wm) {
       wm.addToWorkspace(win.id, win.ws);
-      const others = wm.windowList.filter(w => w.id !== win.id);
-      const offset = others.length * CASCADE_OFFSET;
-      win.x = INITIAL_X + offset;
-      win.y = INITIAL_Y + offset;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const offset =
+        wm.windowList.filter((w) => w.id !== win.id && w.ws === win.ws).length *
+        CASCADE_OFFSET;
+      const pos = clampRect(
+        {
+          x: INITIAL_X + offset,
+          y: INITIAL_Y + offset,
+          w: win.el.offsetWidth,
+          h: win.el.offsetHeight,
+        },
+        vw,
+        vh,
+      );
+      win.x = pos.x;
+      win.y = pos.y;
       win.el.style.transform = `translate(${win.x}px, ${win.y}px)`;
       win.el.style.width = "";
       win.el.style.height = "";

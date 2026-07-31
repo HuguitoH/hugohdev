@@ -158,11 +158,21 @@ export class WindowManager {
       </div>
       <div class="wbody"></div>`;
     win.el = el;
-    const mounted = spec.mount(el.querySelector(".wbody"), this);
+    const mounted = spec.mount(
+      el.querySelector(".wbody"),
+      this,
+      () => this.close(win.id),
+    );
     win.teardown = typeof mounted === "function" ? mounted : null;
-    el.addEventListener("pointerdown", () => this.focus(win.id));
-    el.addEventListener("pointerenter", () => {
-      this.focus(win.id);
+    // focus when grabbing or hovering the titlebar — body clicks or body
+    // hovering never steal focus; use :n to cycle windows if one is buried.
+    el.addEventListener("pointerdown", (e) => {
+      if (e.target.closest(".titlebar") && !e.target.closest("[data-close]")) {
+        this.focus(win.id);
+      }
+    });
+    el.addEventListener("pointerenter", (e) => {
+      if (e.target.closest(".titlebar")) this.focus(win.id);
     });
     el.querySelector("[data-close]").addEventListener("click", (e) => {
       e.stopPropagation();
