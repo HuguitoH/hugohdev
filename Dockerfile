@@ -9,6 +9,8 @@ FROM python:3.12-slim AS runtime
 
 WORKDIR /app
 
+ENV PYTHONPATH=/app/api
+
 COPY --from=builder /install /usr/local
 COPY api/ api/
 COPY data/ data/
