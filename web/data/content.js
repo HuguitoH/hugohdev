@@ -63,54 +63,5 @@ export function getNeofetchData() {
   ];
 }
 
-/* TERMINAL COMMANDS */
-
-const boot = performance.now();
-
-const NF_ASCII =
-  "       /\\ \n" +
-  "      /  \\\n" +
-  "     / /\\ \\\n" +
-  "    / /__\\ \\\n" +
-  "   /______ \\\n" +
-  "  /        \\\n" +
-  " /          \\\n" +
-  "/            \\";
-
-export const COMMANDS = {
-  help: function () {
-    return "commands: help, whoami, neofetch, date, uname, uptime, ls, ssh, banner, sudo, clear";
-  },
-  whoami: function () {
-    return "hugohdev --- backend engineer & full-stack in progress, Madrid";
-  },
-  ls: function () {
-    return "about.txt  projects/  experience/  contact/";
-  },
-  ssh: function () {
-    return "Connecting to hugo.dev ... (real Go/Wish TUI coming soon)";
-  },
-  neofetch: function () {
-    const data = getNeofetchData();
-    const lines = data.map(([k, v]) => `  ${k.padEnd(12)}${v}`).join("\n");
-    return NF_ASCII + "\n  ----------------------\n" + lines;
-  },
-  date: function () {
-    return new Date().toString();
-  },
-  uname: function () {
-    return "Portfolio OS v1 hugohdev 6.8.0-arch1-2 #1 SMP PREEMPT_DYNAMIC x86_64 GNU/Linux";
-  },
-  uptime: function () {
-    const sec = (performance.now() - boot) / 1000;
-    const m = Math.floor(sec / 60);
-    const s = Math.floor(sec % 60);
-    return "up " + m + " min, " + s + " sec";
-  },
-  banner: function () {
-    return '"Ask impossible questions. Build improbable things."';
-  },
-  sudo: function () {
-    return "Nice try. But this is my OS, and I said no.";
-  },
-};
+/* (Terminal commands now live in commands.js; the neofetch data above is
+   shared with the about panel.) */

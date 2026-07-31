@@ -862,9 +862,13 @@ body {
 
 /* terminal app */
 .wbody.term {
-  width: 440px;
+  width: 560px;
   max-width: 86vw;
   background: var(--bg);
+  scrollbar-width: none;
+}
+.wbody.term::-webkit-scrollbar {
+  display: none;
 }
 .term-out {
   white-space: pre-wrap;
@@ -898,6 +902,11 @@ body {
   padding-left: 6px;
   caret-color: var(--primary);
 }
+.term-out .dir { color: var(--info); font-weight: bold; }
+.term-out .ok  { color: #9ece6a; }
+.term-out .dim { color: var(--muted); }
+.term-out .hd  { color: var(--primary); font-weight: bold; }
+.term-out .acc { color: var(--info); }
 
 /* projects — master-detail */
 .wbody.projects {
