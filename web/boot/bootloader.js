@@ -32,6 +32,7 @@ export function runBootloader(fsm, ctx) {
   let view = "menu"; // "menu" | "setup" | "grub"
   let countdownId = null;
   let overlay = null;
+  let interacted = false;
 
   const paint = () => {
     rows.forEach((row, i) => {
@@ -56,8 +57,16 @@ export function runBootloader(fsm, ctx) {
     countdownId = null;
   };
 
+  const cancelAutoBoot = () => {
+    interacted = true;
+    stopCountdown();
+    const cd = document.querySelector(".bl-cd");
+    if (cd) cd.textContent = "auto-boot cancelled";
+  };
+
   const startCountdown = () => {
     stopCountdown();
+    if (interacted) return;
     let t = 3;
     const sec = document.getElementById("bl-sec");
     if (sec) sec.textContent = t;
@@ -115,14 +124,14 @@ export function runBootloader(fsm, ctx) {
     stopCountdown();
     view = "grub";
     overlay = document.createElement("div");
-    overlay.className = "bl-overlay";
+    overlay.className = "bl-overlay bl-overlay--console";
     overlay.innerHTML = `
-      <div class="bl-overlay-title">blank entry</div>
       <div class="bl-overlay-body">
         <div class="bl-grub">
           <div class="bl-grub-out"></div>
           <div class="bl-grub-in">
             <span class="bl-grub-prompt">grub&gt;</span>
+            <span class="bl-grub-cursor"></span>
             <input class="bl-grub-input" autocomplete="off" spellcheck="false" />
           </div>
         </div>
@@ -135,6 +144,10 @@ export function runBootloader(fsm, ctx) {
     out.textContent = GRUB_HELP + "\n";
 
     const input = overlay.querySelector(".bl-grub-input");
+    const cursor = overlay.querySelector(".bl-grub-cursor");
+    const onCursor = () => {
+      cursor.style.display = input.value ? "none" : "";
+    };
     const onInput = (e) => {
       if (e.key !== "Enter") return;
       e.preventDefault();
@@ -154,6 +167,7 @@ export function runBootloader(fsm, ctx) {
       out.scrollTop = out.scrollHeight;
     };
     input.addEventListener("keydown", onInput);
+    input.addEventListener("input", onCursor);
     input.focus();
   };
 
@@ -162,16 +176,17 @@ export function runBootloader(fsm, ctx) {
       if (e.key === "Escape") closeOverlay();
       return;
     }
+    if (e.key === "Enter") {
+      bootNow(rows[idx].dataset.mode);
+      return;
+    }
+    cancelAutoBoot();
     if (e.key === "ArrowDown") {
       idx = (idx + 1) % rows.length;
       paint();
-      startCountdown();
     } else if (e.key === "ArrowUp") {
       idx = (idx - 1 + rows.length) % rows.length;
       paint();
-      startCountdown();
-    } else if (e.key === "Enter") {
-      bootNow(rows[idx].dataset.mode);
     } else if (e.key.toLowerCase() === "s") {
       openSetup();
     } else if (e.key.toLowerCase() === "b") {
@@ -182,9 +197,9 @@ export function runBootloader(fsm, ctx) {
   // remember click handlers so teardown can remove them cleanly
   const clickHandlers = rows.map((row, i) => {
     const h = () => {
+      cancelAutoBoot();
       idx = i;
       paint();
-      startCountdown();
     };
     row.addEventListener("click", h);
     return [row, h];

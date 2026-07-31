@@ -49,7 +49,7 @@ export function runDesktop(fsm, ctx) {
   if (cfg.hints) {
     const td = document.querySelector("#toast .td");
     if (td) {
-      td.innerHTML = `<b>:</b>+letter quick · <b>:Tab</b> menu · <b>:k</b> help · click dock or desktop icons`;
+      td.innerHTML = `<b>:</b>+letter quick · <b>:Tab</b> menu · <b>:k</b> help · click folders or apps`;
     }
     sched.after(
       () => document.getElementById("toast").classList.add("show"),

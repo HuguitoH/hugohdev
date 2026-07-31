@@ -213,19 +213,40 @@ body {
   font-weight: 500;
 }
 
-/* grub prompt */
+/* grub console (B = blank entry) — full-screen, prompt bottom-left */
+.bl-overlay--console {
+  justify-content: flex-end;
+  align-items: stretch;
+}
+.bl-overlay--console .bl-overlay-body {
+  width: min(860px, 94vw);
+  padding: 0 20px 40px;
+}
+.bl-overlay--console .bl-overlay-hint {
+  position: absolute;
+  bottom: 14px;
+  right: 24px;
+}
 .bl-grub {
+  display: flex;
+  flex-direction: column;
+  height: 62vh;
   text-align: left;
 }
 .bl-grub-out {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
   white-space: pre-wrap;
   color: var(--fg);
   font-size: 14px;
   line-height: 1.5;
-  margin-bottom: 8px;
-  min-height: 100px;
-  max-height: 40vh;
-  overflow-y: auto;
+  margin-bottom: 10px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.bl-grub-out::-webkit-scrollbar {
+  display: none;
 }
 .bl-grub-in {
   display: flex;
@@ -237,15 +258,25 @@ body {
   font-family: var(--font-display);
   font-size: 14px;
 }
+.bl-grub-cursor {
+  width: 0.55em;
+  height: 1.05em;
+  background: var(--primary);
+  animation: bl-blink 1.1s steps(1) infinite;
+}
+@keyframes bl-blink {
+  50% {
+    opacity: 0;
+  }
+}
 .bl-grub-input {
   flex: 1;
   background: transparent;
   border: none;
-  border-bottom: 1px solid var(--border);
+  outline: none;
   color: var(--fg);
   font-family: var(--font-mono);
   font-size: 14px;
-  outline: none;
   caret-color: var(--primary);
 }
 
@@ -551,6 +582,14 @@ body {
   border-radius: 4px;
   background: var(--surface);
   position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.folder .ic i {
+  font-size: 20px;
+  color: var(--primary);
+  margin-top: 4px;
 }
 .folder .ic:before {
   content: "";
@@ -871,6 +910,11 @@ body {
   flex: 0 0 240px;
   border-right: 1px solid var(--border);
   overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.proj-list::-webkit-scrollbar {
+  display: none;
 }
 .proj-item {
   display: flex;
@@ -925,6 +969,11 @@ body {
   flex: 1;
   overflow-y: auto;
   padding: 18px 20px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.proj-detail::-webkit-scrollbar {
+  display: none;
 }
 .proj-detail-name {
   font-family: var(--font-display);
@@ -1224,10 +1273,11 @@ body {
 /* leader-key hint bar */
 .leader-hint {
   position: absolute;
-  bottom: 74px;
+  bottom: 20px;
   left: 50%;
   transform: translateX(-50%) translateY(10px);
   display: none;
+  pointer-events: none;
   gap: 10px;
   align-items: center;
   background: var(--surface);
@@ -1256,41 +1306,71 @@ body {
   color: var(--primary);
 }
 
-/* dock */
-.dock {
-  position: absolute;
-  bottom: 16px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  gap: 10px;
-  background: rgba(36, 40, 59, 0.8);
+/* desktop app icons (functions, unlike .folder which is data) */
+.exe {
+  width: 88px;
+  text-align: center;
+  cursor: pointer;
+  color: var(--fg);
+  opacity: 0.9;
+  transition: opacity var(--dur);
+  margin-top: 10px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border);
+}
+.exe:hover {
+  opacity: 1;
+}
+.exe .icx {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 5px;
   border: 1px solid var(--border);
   border-radius: 12px;
-  padding: 8px 12px;
-  z-index: 9000;
-}
-.app {
-  width: 44px;
-  height: 44px;
-  border-radius: 8px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 11px;
-  color: var(--muted);
-  cursor: pointer;
+  background: var(--bg);
   transition:
-    transform var(--dur),
-    color var(--dur),
-    border-color var(--dur);
+    border-color var(--dur),
+    box-shadow var(--dur),
+    transform var(--dur);
 }
-.app:hover {
-  transform: translateY(-4px);
-  color: var(--fg);
+.exe:hover .icx {
   border-color: var(--primary);
+  box-shadow: 0 0 10px rgba(158, 206, 106, 0.25);
+  transform: translateY(-2px);
+}
+.exe .icx-dots {
+  position: absolute;
+  top: 8px;
+  left: 9px;
+  display: flex;
+  gap: 4px;
+}
+.exe .icx-dots .dot {
+  width: 7px;
+  height: 7px;
+  cursor: default;
+}
+.exe .icx-prompt {
+  position: absolute;
+  left: 12px;
+  top: 32px;
+  font-family: var(--font-mono);
+  font-size: 16px;
+  letter-spacing: 0.5px;
+  color: var(--primary);
+}
+.exe .icx-cur {
+  animation: bl-blink 1s steps(1) infinite;
+}
+.exe > span {
+  font-size: 11px;
+  letter-spacing: 0.4px;
+  color: var(--muted);
+  transition: color var(--dur);
+}
+.exe:hover > span {
+  color: var(--fg);
 }
 
 /* toast */
@@ -1298,6 +1378,7 @@ body {
   position: absolute;
   top: 46px;
   right: 16px;
+  pointer-events: none;
   background: var(--surface);
   border: 1px solid var(--border);
   border-left: 3px solid var(--primary);
@@ -1591,18 +1672,6 @@ body {
     border-radius: 0;
     border-left: none;
     border-right: none;
-  }
-
-  .dock {
-    bottom: 8px;
-    gap: 6px;
-    padding: 6px 8px;
-    border-radius: 10px;
-  }
-  .app {
-    width: 38px;
-    height: 38px;
-    font-size: 10px;
   }
 
   .topbar {

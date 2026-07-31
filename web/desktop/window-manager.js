@@ -41,7 +41,15 @@ export class WindowManager {
 
   open(appId) {
     for (const w of this.#windows.values()) {
-      if (w.appId === appId) return this.focus(w.id);
+      if (w.appId !== appId) continue;
+      if (
+        w.ws !== this.workspaces.current &&
+        this.#wsMap.get(w.ws)?.has(w.id)
+      ) {
+        this.workspaces.switch(w.ws);
+        notify(`→ workspace ${WS_LABELS[w.ws] || w.ws}`);
+      }
+      return this.focus(w.id);
     }
     const factory = this.apps[appId];
     if (!factory) return;
@@ -81,7 +89,7 @@ export class WindowManager {
   close(id) {
     const w = this.#windows.get(id);
     if (!w) return;
-    w.teardown?.();
+    if (typeof w.teardown === "function") w.teardown();
     w.el.remove();
     this.#windows.delete(id);
     for (const set of this.#wsMap.values()) {
@@ -150,7 +158,8 @@ export class WindowManager {
       </div>
       <div class="wbody"></div>`;
     win.el = el;
-    win.teardown = spec.mount(el.querySelector(".wbody"), this) || null;
+    const mounted = spec.mount(el.querySelector(".wbody"), this);
+    win.teardown = typeof mounted === "function" ? mounted : null;
     el.addEventListener("pointerdown", () => this.focus(win.id));
     el.addEventListener("pointerenter", () => {
       this.focus(win.id);
