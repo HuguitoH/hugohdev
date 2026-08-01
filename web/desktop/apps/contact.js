@@ -138,7 +138,7 @@ export async function mountContact(body) {
         setPrompt(FIELDS[0].prompt);
         setFieldMaxlength(0);
       } else {
-        print(`<span class="err">unknown: ${val}</span>`);
+        print(`<span class="err">unknown: ${escapeHtml(val)}</span>`);
       }
     } else if (state === "collecting") {
       if (!val) return;

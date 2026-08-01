@@ -26,6 +26,10 @@ export function runSnapshot1(fsm, sched) {
 
   const BOX_W = 52;
 
+  function esc(s) {
+    return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
   function visLen(s) {
     return s.replace(/<[^>]*>/g, "").length;
   }
@@ -49,10 +53,10 @@ export function runSnapshot1(fsm, sched) {
       let display;
       if (f.type === "select") {
         const opt = f.options[optIdx[i]];
-        display = `<span class="tui-label">${pad(f.label, 10)}</span> [${opt}]`;
+        display = `<span class="tui-label">${pad(f.label, 10)}</span> [${esc(opt)}]`;
       } else {
         const val = (editing && active) ? typingBuf + "\u2588" : f.value;
-        display = `<span class="tui-label">${pad(f.label, 10)}</span> [${val}]`;
+        display = `<span class="tui-label">${pad(f.label, 10)}</span> [${esc(val)}]`;
       }
       const row = `  ${check} ${marker}${display}`;
       out += "\u2502 " + pad(row, BOX_W - 3) + "\u2502\n";
@@ -166,7 +170,7 @@ export function runSnapshot1(fsm, sched) {
     out += "\u2500".repeat(BOX_W - 22) + "\u2510\n";
     out += "\u2502" + " ".repeat(BOX_W - 2) + "\u2502\n";
     FIELDS.forEach((f) => {
-      const row = `  <span class="ok">\u2713</span>   <span class="tui-label">${pad(f.label, 10)}</span> [${f.value}]`;
+      const row = `  <span class="ok">\u2713</span>   <span class="tui-label">${pad(f.label, 10)}</span> [${esc(f.value)}]`;
       out += "\u2502 " + pad(row, BOX_W - 3) + "\u2502\n";
     });
     out += "\u2502" + " ".repeat(BOX_W - 2) + "\u2502\n";
