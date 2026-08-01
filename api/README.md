@@ -7,6 +7,7 @@ FastAPI backend serving the hugohdev portfolio data. Powers both the web desktop
 | Method | Path | Description |
 |--------|------|-------------|
 | `GET` | `/api/health` | Liveness check (status + timestamp) |
+| `GET` | `/api/meta` | Runtime metrics (version, uptime, per-path/method request counts) |
 | `GET` | `/api/projects` | List all projects (supports `?kind`, `?status`, `?tags`, `?search`) |
 | `GET` | `/api/projects/:id` | Get a project by numeric ID |
 | `GET` | `/api/about` | Profile info (name, bio, education, links) |
@@ -53,6 +54,7 @@ cp .env.example .env
 | `CONTACT_TO` | No | `hugohdeveloper@gmail.com` | Email address to receive contact messages |
 | `CONTACT_SENDER` | No | `hugohdev contact <onboarding@resend.dev>` | Sender identity for outgoing emails |
 | `ALLOWED_ORIGINS` | No | `http://localhost:8080,http://localhost:3000` | Comma-separated CORS origins |
+| `TRUST_PROXY_HEADERS` | No | `false` | Read `X-Forwarded-For` for rate limiting (set `true` only behind a trusted proxy) |
 
 ### Run
 
@@ -82,7 +84,7 @@ api/
 ├── main.py              # Composition root: app, middleware, lifespan, static mount
 ├── infra/
 │   ├── config.py        # pydantic-settings: env vars, typed config, rate limiter
-│   └── data.py          # JSON data loading at startup
+│   └── data.py          # JSON data loading at import time
 ├── models/
 │   └── contact.py       # ContactPayload (validated), ContactResponse
 ├── routes/
@@ -90,7 +92,8 @@ api/
 │   ├── about.py         # GET /api/about
 │   ├── experience.py    # GET /api/experience
 │   ├── contact.py       # GET + POST /api/contact
-│   └── health.py        # GET /api/health
+│   ├── health.py        # GET /api/health
+│   └── meta.py          # GET /api/meta (runtime metrics)
 └── tests/               # pytest + httpx
 ```
 
@@ -98,7 +101,15 @@ api/
 
 - **pydantic-settings** for config: typed, validated, env-aware. No raw `os.getenv()`.
 - **Lifespan context manager** for startup/shutdown hooks (graceful, not module-level side effects).
+- **Version in one place**: read from `pyproject.toml` at import (source of truth).
 - **Rate limiting** via slowapi on `POST /api/contact` (5 requests per 5 minutes per IP).
+  Behind a trusted proxy, set `TRUST_PROXY_HEADERS=true` so the limit tracks the real client IP.
 - **Honeypot field** (`website`) silently discards bot submissions.
 - **Header injection guard**: CR/LF stripped from name/subject before email send.
-- **Data loaded at startup** from `data/` directory (single source of truth shared with web and TUI).
+- **Data loaded at import time** from `data/` directory (single source of truth shared with web and TUI).
+- **`/api/meta` `by_path`** counts requests by route template (e.g. `/api/projects/3` counts as
+  `/api/projects/{project_id}`), so the map stays bounded.
+- **`/api/meta`** has a typed `response_model` (navigable schema in Swagger) and is served
+  `Cache-Control: no-store` — it is live telemetry, never reused.
+- **HEAD quirk**: FastAPI `GET` routes answer `HEAD` with `404` (no implicit handler). Use
+  `GET /api/health` for health checks, not HEAD.

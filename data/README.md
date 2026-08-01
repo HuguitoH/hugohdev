@@ -1,7 +1,7 @@
 # data/
 
-Single source of truth for all portfolio content. The API loads these files at startup
-and serves them over HTTP. The web frontend fetches from the API (with bundled JSON
+Single source of truth for all portfolio content. The API loads these files at import
+time and serves them over HTTP. The web frontend fetches from the API (with bundled JSON
 fallback for offline mode).
 
 ## Schema
@@ -71,5 +71,6 @@ Notes:
 ## Adding a project
 
 1. Append a new object to `projects.json` with the next sequential `id`
-2. The API serves it immediately (no rebuild needed)
+2. Restart the API (or run uvicorn with `--reload-include "*.json"`) — data is loaded at
+   import time, not per request (see ADR-0018)
 3. The web frontend picks it up on next page load
