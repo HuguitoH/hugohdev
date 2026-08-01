@@ -9,6 +9,9 @@ const TOPICS = {
   projects: 1,
   contact: 1,
   terminal: 2,
+  api: 2,
+  keybindings: 3,
+  found: 4,
 };
 const WS_LABELS = { 1: "content", 2: "dev", 3: "misc", 4: "extra" };
 
@@ -108,7 +111,6 @@ export class WindowManager {
     if (!w) return;
     w.el.style.zIndex = ++this.#topZ;
     this.#focused = id;
-    w.lastFocused = Date.now();
     for (const other of this.#windows.values())
       other.el.classList.toggle("focused", other.id === id);
   }

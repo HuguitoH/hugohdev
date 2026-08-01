@@ -26,18 +26,6 @@ export function createCommandMenu({ commands }) {
   let filtered = [];
   let mode = "filter";
 
-  /* KEYBINDINGS */
-  const kb = document.createElement("div");
-  kb.id = "keybindings";
-  kb.innerHTML = `<div class="kb-inner">
-    <div class="kb-header">
-      <span class="kb-title">keybindings</span>
-      <span class="kb-close" data-close>&times;</span>
-    </div>
-    <div class="kb-body"></div>
-  </div>`;
-  document.body.appendChild(kb);
-
   /* STATE */
   let seqStack = [];
   let seqItems = [];
@@ -147,7 +135,6 @@ export function createCommandMenu({ commands }) {
     visible = false;
     el.classList.remove("show");
     input.blur();
-    kb.classList.remove("show");
     seqStack = [];
   }
 
@@ -179,25 +166,6 @@ export function createCommandMenu({ commands }) {
     renderSequential();
   }
 
-  function openKeybindings() {
-    const g = groupMap();
-    const buf = document.createDocumentFragment();
-    for (const [group, items] of g) {
-      const hdr = document.createElement("div");
-      hdr.className = "kb-group-header";
-      hdr.textContent = group;
-      buf.appendChild(hdr);
-      for (const c of items) {
-        const row = document.createElement("div");
-        row.className = "kb-row";
-        row.innerHTML = `<span class="kb-key">:${c.key || ""}</span><span class="kb-desc">${c.label}</span>`;
-        buf.appendChild(row);
-      }
-    }
-    kb.querySelector(".kb-body").replaceChildren(buf);
-    kb.classList.add("show");
-  }
-
   /* EVENTS */
   input.addEventListener("input", () => {
     if (mode !== "filter") return;
@@ -206,10 +174,6 @@ export function createCommandMenu({ commands }) {
   });
 
   const onKeydown = (e) => {
-    if (kb.classList.contains("show")) {
-      if (e.key === "Escape") { e.preventDefault(); kb.classList.remove("show"); }
-      return;
-    }
     if (!visible) return;
 
     if (mode === "sequential") {
@@ -265,19 +229,13 @@ export function createCommandMenu({ commands }) {
     else runFilterSelected();
   });
 
-  kb.addEventListener("click", (e) => {
-    if (e.target.hasAttribute("data-close") || e.target === kb) kb.classList.remove("show");
-  });
-
   return {
     show: () => openFilter("filter commands..."),
     showSequential: openSequential,
-    showKeybindings: openKeybindings,
     hide,
     destroy() {
       document.removeEventListener("keydown", onKeydown);
       el.remove();
-      kb.remove();
     },
     isVisible: () => visible,
   };

@@ -1,16 +1,17 @@
 "use strict";
 
-export function createCommands({ wm, workspaces, fsm, showKeybindings }) {
+export function createCommands({ wm, workspaces, fsm }) {
   const list = [
     { key: "Enter", label: "Terminal",      group: "Apps",   action: () => wm.open("terminal") },
     { key: "p",     label: "Projects",      group: "Apps",   action: () => wm.open("projects") },
     { key: "a",     label: "About",         group: "Apps",   action: () => wm.open("about") },
     { key: "e",     label: "Experience",    group: "Apps",   action: () => wm.open("experience") },
     { key: "c",     label: "Contact",       group: "Apps",   action: () => wm.open("contact") },
+    { key: "x",     label: "API Explorer",  group: "Apps",   action: () => wm.open("api") },
     { key: "q",     label: "Close window",  group: "System", action: () => wm.closeFocused() },
     { key: "n",     label: "Next window",   group: "System", action: () => wm.focusNext() },
     { key: "b",     label: "Return to boot", group: "System", action: () => fsm.dispatch("bootloader") },
-    { key: "k",     label: "Keybindings",   group: "Learn",  action: () => showKeybindings() },
+    { key: "k",     label: "Keybindings",   group: "Learn",  action: () => wm.open("keybindings") },
   ];
   for (let i = 1; i <= (workspaces?.count ?? 4); i++) {
     list.push({
