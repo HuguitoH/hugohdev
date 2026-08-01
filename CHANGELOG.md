@@ -2,6 +2,59 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.0.0] - 2026-08-01
+
+### Added
+- **Keybindings as a real window** (`:k`): purple formula keycaps `[:] + [key] → …`
+  grouped in Base+Learn / Apps / System / Workspace columns
+- Found window (`:found`) art decrypts in with a glitch effect and stays written
+- `window.hugoh()` + `window.sudo()` DevTools easter egg (renamed from `hugo()`)
+- First production deploy: Docker runtime on Render, health check at `/api/health`
+
+### Changed
+- Version bumped to **1.0.0**
+- `ALLOWED_ORIGINS` is now a comma-separated string with an `allowed_origins`
+  property — pydantic-settings no longer tries to JSON-decode the env value
+- `Dockerfile` CMD honors `$PORT` (Render), falling back to 8000
+
+### Fixed
+- Container startup crash: `SettingsError` parsing `ALLOWED_ORIGINS` from env
+
+## [0.5.0] - 2026-07-31
+
+### Added
+- Terminal is a real shell: REPL, virtual filesystem (`web/data/fs.js`), command model
+  in `web/data/commands.js`, `↑`/`↓` history browse
+- **API Explorer** app with two tabs:
+  - **API Center**: live dashboard (health status, latency sparkline, `/api/meta`
+    metrics, content strip) with 15s self-chaining polling that pauses when hidden
+  - **Consultas**: Postman-like console — method chip, live URL bar, key/value params,
+    endpoint catalog drawer, copy-curl / copy-JSON, highlighted JSON response
+- `GET /api/meta` runtime metrics endpoint (uptime, version, per-path/method counts)
+- DevTools easter egg (`window.hugo()`, `window.sudo()`, `hugohdev:found` event)
+- Window focus model, cascading window placement, workspace switching
+- `TRUST_PROXY_HEADERS` setting — rate limit tracks real client IP behind a proxy
+- ADRs 0011-0016 (API Explorer, `/api/meta`, easter egg, terminal shell, placement, console)
+- Mermaid diagrams in README (architecture + boot FSM)
+
+### Changed
+- Version bumped to 0.5.0 and read from `pyproject.toml` (single source of truth)
+- `api-tool.js` split into `api-common.js` / `api-center.js` / `api-console.js` + thin shell
+- `/api/meta` counts paths by route template (`/api/projects/{project_id}`) — bounded map
+- `Optional[X]` → `str | None` in route signatures
+- Default toast hint corrected to `:` (was "space")
+- `data/` docs clarify data loads at import time, not lifespan startup
+
+### Fixed
+- XSS: unescaped output in contact app and snapshot1 installer inputs
+- DevTools interval replaced with a resize listener (no perpetual timer); storage access
+  guarded for blocked `sessionStorage`
+- Race in the API console: switching endpoints mid-request no longer paints stale responses
+- Rate limiter storage reset between tests; added 429 test
+- `projects/{id}` used `p.get("id")` instead of a hardcoded key
+- Validation errors no longer leak internal `details` to the client
+- Removed dead code: `lastFocused`, `.bsod-pct`, stale comments, internal-only `fs.js` exports
+
 ## [0.4.0] - 2026-07-18
 
 ### Changed

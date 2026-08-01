@@ -10,21 +10,64 @@ Project and profile data live in **one** place (`data/`). The **API** serves it.
 **web** desktop and the **SSH TUI** are two independent presentations that both read the
 same API — no data is authored twice.
 
+```mermaid
+graph TD
+    subgraph src[data/ — authored once]
+        PJ[projects.json]
+        PF[profile.json]
+        EX[experience.json]
+    end
+    PJ --> API[FastAPI]
+    PF --> API
+    EX --> API
+    API -->|serves /api/* + static web/| WEB[web — browser desktop]
+    API -->|serves /api/*| TUI[tui — ssh hugo.dev]
+    WEB -->|api explorer · terminal| API
 ```
-web (browser desktop) ─┐
-                        ├─► API (FastAPI) ─► data (single source of truth)
-ssh TUI (Go / Wish) ───┘
+
+### Boot flow
+
+The boot sequence is a finite state machine with a skip hatch available from any state
+([ADR-0003](docs/architecture.md)):
+
+```mermaid
+stateDiagram-v2
+    [*] --> bootloader
+    bootloader --> boot: auto-boot · enter
+    boot --> desktop: unlock
+    boot --> bootloader: back
+    desktop --> bootloader: b
+    desktop --> [*]
 ```
 
 ## Layout
 
 | Path    | What it is                                                          | Status   |
 | ------- | ------------------------------------------------------------------- | -------- |
-| `web/`  | The desktop front door. Boot → login → desktop, folders, apps.      | building |
-| `api/`  | FastAPI service. Endpoints, OpenAPI at `/docs`, rate limiting.      | building |
+| `web/`  | The desktop front door. Boot → login → desktop, folders, apps.      | live     |
+| `api/`  | FastAPI service. Endpoints, OpenAPI at `/docs`, rate limiting.      | live     |
 | `tui/`  | Go + Wish + Bubble Tea. The real `ssh hugo.dev` terminal.           | planned  |
 | `data/` | Projects, profile, experience. The single source of truth.          | done     |
 | `docs/` | Architecture decisions (ADRs).                                      | —        |
+
+## What's inside (the desktop)
+
+- **Boot modes** — five bootloader entries: `ez` (systemd-style boot → desktop), `s1`/`s2`/`s3`
+  (installer/setup vignettes, `s3` auto-advances) and `win` (a blue-screen homage). Everything
+  skips with reduced-motion.
+- **Real terminal** — a zsh-like REPL with a virtual filesystem (folders + apps, project names
+  sourced from `data/`), `↑`/`↓` history, and the same command model as the leader-key menu.
+- **API Explorer** — two tabs: **API Center** (live status, latency sparkline, `/api/meta`
+  metrics) and **Consultas** (a Postman-like console; live GETs with demo fallback, POST
+  `/api/contact` is demo-only).
+- **Easter egg** — open the DevTools and a `~/.secret` window appears. Try `hugo()` and
+  `sudo()` in the console.
+
+## Roadmap / Next
+
+- **`ssh hugo.dev`** — the TUI is the next interaction: a real SSH server (Go + Wish + Bubble
+  Tea) serving the same data through the API ([`tui/`](tui/README.md)).
+- **Whiteboard** — a drawing app (canvas) inside the desktop.
 
 ## Prerequisites
 
@@ -54,7 +97,7 @@ uvicorn main:app --host 0.0.0.0 --port 8000
 ```
 
 > Tip: add `--reload-include "*.json"` if you edit `data/` while the dev server runs —
-> by default `--reload` only watches `.py` files, and `data/` is loaded once at startup.
+> by default `--reload` only watches `.py` files, and `data/` is loaded once at import time.
 
 Open `http://localhost:8000` — the API serves both the endpoints and the web desktop.
 
@@ -75,6 +118,7 @@ cd api && pytest tests/ -v
 | Endpoint | Method | Description |
 |----------|--------|-------------|
 | `/api/health` | GET | Health check |
+| `/api/meta` | GET | Runtime metrics (version, uptime, request counts) |
 | `/api/projects` | GET | List projects (filterable) |
 | `/api/projects/:id` | GET | Single project |
 | `/api/about` | GET | Profile info |
@@ -97,6 +141,8 @@ See [`api/README.md`](api/README.md) for detailed API docs.
   present; attention directed. Nothing faked.
 - **Web is vanilla + zero-build for now**; a bundler (Vite) and components arrive when the
   window manager earns them.
+- **API Explorer is demo-first** — live GETs with graceful fallback to expected responses;
+  POST `/api/contact` is demo-only so the portfolio never emails itself.
 - **pydantic-settings** for API config, **lifespan** for startup/shutdown, **slowapi** for
   rate limiting.
 
