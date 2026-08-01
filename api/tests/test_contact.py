@@ -91,3 +91,13 @@ def test_post_contact_no_api_key(client):
         r = client.post("/api/contact", json=VALID_PAYLOAD)
     assert r.status_code == 503
     assert "unavailable" in r.json()["error"].lower()
+
+
+def test_post_contact_rate_limited(client, mock_settings):
+    """More than 5 POSTs in 5 minutes returns 429."""
+    with patch("routes.contact.resend.Emails.send", return_value={"id": "test-id"}):
+        for _ in range(5):
+            assert client.post("/api/contact", json=VALID_PAYLOAD).status_code == 200
+        r = client.post("/api/contact", json=VALID_PAYLOAD)
+    assert r.status_code == 429
+    assert "too many requests" in r.json()["error"].lower()
