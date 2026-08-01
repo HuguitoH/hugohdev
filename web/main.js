@@ -1,6 +1,7 @@
 "use strict";
 
 import { createFSM } from "./core/fsm.js";
+import { initDevtools } from "./core/devtools.js";
 import { showScreen } from "./core/screens.js";
 import { runBootloader } from "./boot/bootloader.js";
 import { runBoot } from "./boot/snapshots/index.js";
@@ -32,6 +33,7 @@ const fsm = createFSM({
 });
 
 function main() {
+  initDevtools();
   const instant = matchMedia("(prefers-reduced-motion: reduce)").matches;
   fsm.start(instant ? "desktop" : "bootloader");
 }
