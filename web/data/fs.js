@@ -6,11 +6,11 @@ import { loadProjects } from "./content.js";
    (no file contents — opening a file runs its app). Mirrors the desktop
    folders. Project names come from the API/data (single source of truth). */
 
-export function dir(name, children = []) {
+function dir(name, children = []) {
   return { type: "dir", name, children };
 }
 
-export function file(name, app) {
+function file(name, app) {
   return { type: "file", name, app };
 }
 

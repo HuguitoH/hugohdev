@@ -47,7 +47,7 @@ export const loadProjects = createLoader("/api/projects", "../../data/projects.j
 export const loadExperience = createLoader("/api/experience", "../../data/experience.json");
 export const loadProfile = createLoader("/api/about", "../../data/profile.json");
 
-/* NEOFETCH DATA — single source of truth for about panel + terminal command */
+/* NEOFETCH DATA — single source of truth for the about panel */
 
 export function getNeofetchData() {
   const sys = detectSystem();
