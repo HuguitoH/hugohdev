@@ -48,8 +48,8 @@ async def send_contact(request: Request, payload: ContactPayload):
 
     settings = get_settings()
 
-    if not settings.RESEND_API_KEY:
-        logger.error("RESEND_API_KEY not configured")
+    if not settings.RESEND_API_KEY or not settings.CONTACT_TO:
+        logger.error("RESEND_API_KEY or CONTACT_TO not configured")
         return JSONResponse(status_code=503, content={"error": "Contact service unavailable"})
 
     safe_subject = _sanitize(f"hugohdev — {payload.name}")

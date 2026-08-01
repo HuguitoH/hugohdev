@@ -93,6 +93,15 @@ def test_post_contact_no_api_key(client):
     assert "unavailable" in r.json()["error"].lower()
 
 
+def test_post_contact_no_recipient(client):
+    """When CONTACT_TO is missing, return 503."""
+    no_to_settings = type("S", (), {"RESEND_API_KEY": "re_test", "CONTACT_TO": ""})()
+    with patch("routes.contact.get_settings", return_value=no_to_settings):
+        r = client.post("/api/contact", json=VALID_PAYLOAD)
+    assert r.status_code == 503
+    assert "unavailable" in r.json()["error"].lower()
+
+
 def test_post_contact_rate_limited(client, mock_settings):
     """More than 5 POSTs in 5 minutes returns 429."""
     with patch("routes.contact.resend.Emails.send", return_value={"id": "test-id"}):
