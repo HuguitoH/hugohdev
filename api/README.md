@@ -51,7 +51,7 @@ cp .env.example .env
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
 | `RESEND_API_KEY` | Yes (for contact) | — | Resend API key for sending emails |
-| `CONTACT_TO` | No | `hugohdeveloper@gmail.com` | Email address to receive contact messages |
+| `CONTACT_TO` | Yes (for contact) | — | Email address to receive contact messages |
 | `CONTACT_SENDER` | No | `hugohdev contact <onboarding@resend.dev>` | Sender identity for outgoing emails |
 | `ALLOWED_ORIGINS` | No | `http://localhost:8080,http://localhost:3000` | Comma-separated CORS origins |
 | `TRUST_PROXY_HEADERS` | No | `false` | Read `X-Forwarded-For` for rate limiting (set `true` only behind a trusted proxy) |
