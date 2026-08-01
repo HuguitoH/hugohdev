@@ -19,6 +19,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from slowapi.errors import RateLimitExceeded
+from starlette.middleware.gzip import GZipMiddleware
 
 from infra.config import get_settings, limiter
 from routes import about, contact, experience, health, meta, projects
@@ -106,6 +107,7 @@ app.add_middleware(
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type"],
 )
+app.add_middleware(GZipMiddleware, minimum_size=500)
 
 
 # MIDDLEWARE
@@ -128,6 +130,11 @@ async def request_middleware(request: Request, call_next):
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    if request.method == "GET" and not request.url.path.startswith("/api/"):
+        response.headers.setdefault(
+            "Cache-Control",
+            "no-cache" if request.url.path == "/" else "public, max-age=3600",
+        )
     if request.url.path == "/api/meta":
         response.headers["Cache-Control"] = "no-store"
     return response
