@@ -14,7 +14,7 @@ export async function mountContact(body) {
   }
 
   const links = profile.links || {};
-  const email = profile.email || "hugohdeveloper@gmail.com";
+  const email = profile.email || "";
   const location = profile.location || "Madrid, ES";
   const githubUrl = safeUrl(links.github) || "https://github.com/HuguitoH";
   const linkedinUrl = safeUrl(links.linkedin) || "https://www.linkedin.com/in/hugoh-developer/";
