@@ -19,7 +19,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from slowapi.errors import RateLimitExceeded
-from starlette.middleware.gzip import GZipMiddleware
+
+from infra.gzip_middleware import GZipMiddleware
 
 from infra.config import get_settings, limiter
 from routes import about, contact, experience, health, meta, projects
