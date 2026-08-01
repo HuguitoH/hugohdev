@@ -1,7 +1,6 @@
 """Projects endpoint — list and filter projects."""
 
 import logging
-from typing import Optional
 
 from fastapi import APIRouter, Query
 from fastapi.responses import JSONResponse
@@ -14,10 +13,10 @@ logger = logging.getLogger("hugohdev.projects")
 
 @router.get("")
 def list_projects(
-    kind: Optional[str] = Query(None, description="Filter by kind (research, flagship, systems, game, ml)"),
-    status: Optional[str] = Query(None, description="Filter by status (done, wip)"),
-    tags: Optional[str] = Query(None, description="Filter by tags, comma-separated"),
-    search: Optional[str] = Query(None, description="Search in name, hook, what, tags"),
+    kind: str | None = Query(None, description="Filter by kind (research, flagship, systems, game, ml)"),
+    status: str | None = Query(None, description="Filter by status (done, wip)"),
+    tags: str | None = Query(None, description="Filter by tags, comma-separated"),
+    search: str | None = Query(None, description="Search in name, hook, what, tags"),
 ) -> list[dict]:
     """List projects with optional filters for kind, status, tags, and full-text search."""
     logger.info("GET /api/projects kind=%s status=%s tags=%s search=%s", kind, status, tags, search)
@@ -51,6 +50,6 @@ def get_project(project_id: int) -> dict:
     """Get a single project by its integer ID."""
     logger.info("GET /api/projects/%d", project_id)
     for p in data.projects:
-        if p["id"] == project_id:
+        if p.get("id") == project_id:
             return p
     return JSONResponse(status_code=404, content={"error": "Project not found"})
