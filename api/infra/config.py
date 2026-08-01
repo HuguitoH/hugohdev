@@ -3,10 +3,10 @@
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from slowapi import Limiter
 from slowapi.util import get_remote_address
+from starlette.requests import Request
 
 
 class Settings(BaseSettings):
@@ -17,14 +17,12 @@ class Settings(BaseSettings):
     RESEND_API_KEY: str = ""
     CONTACT_TO: str = "hugohdeveloper@gmail.com"
     CONTACT_SENDER: str = "hugohdev contact <onboarding@resend.dev>"
-    ALLOWED_ORIGINS: list[str] = ["http://localhost:8080", "http://localhost:3000"]
+    ALLOWED_ORIGINS: str = "http://localhost:8080,http://localhost:3000"
+    TRUST_PROXY_HEADERS: bool = False
 
-    @field_validator("ALLOWED_ORIGINS", mode="before")
-    @classmethod
-    def _parse_origins(cls, v: str | list[str]) -> list[str]:
-        if isinstance(v, str):
-            return [o.strip() for o in v.split(",") if o.strip()]
-        return v
+    @property
+    def allowed_origins(self) -> list[str]:
+        return [o.strip() for o in self.ALLOWED_ORIGINS.split(",") if o.strip()]
 
 
 @lru_cache
@@ -32,4 +30,13 @@ def get_settings() -> Settings:
     return Settings()
 
 
-limiter = Limiter(key_func=get_remote_address)
+def _client_ip(request: Request) -> str:
+    """Resolve the client IP, honoring X-Forwarded-For when behind a trusted proxy."""
+    if get_settings().TRUST_PROXY_HEADERS:
+        forwarded = request.headers.get("X-Forwarded-For")
+        if forwarded:
+            return forwarded.split(",")[0].strip()
+    return get_remote_address(request)
+
+
+limiter = Limiter(key_func=_client_ip)
